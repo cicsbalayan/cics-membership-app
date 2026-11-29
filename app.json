@@ -52,6 +52,14 @@
         }
       ],
       "expo-background-task",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "# WorkManager (expo-background-task) builds its Room database by reflection.\n# Room 2.6's own rule doesn't keep the constructor under R8 full mode.\n-keep class * extends androidx.room.RoomDatabase { <init>(); }"
+          }
+        }
+      ],
       "./plugins/with-ci-version-code"
     ],
     "experiments": {

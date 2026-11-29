@@ -12,3 +12,9 @@
 -keep class com.facebook.react.turbomodule.** { *; }
 
 # Add any project specific keep options here:
+
+# @generated begin expo-build-properties - expo prebuild (DO NOT MODIFY)
+# WorkManager (expo-background-task) builds its Room database by reflection.
+# Room 2.6's own rule doesn't keep the constructor under R8 full mode.
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+# @generated end expo-build-properties
