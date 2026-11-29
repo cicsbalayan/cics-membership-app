@@ -15,6 +15,9 @@ on:
       - ".github/workflows/ios.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write # publish builds to the app-latest release
+
 concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
@@ -27,6 +30,7 @@ jobs:
     env:
       EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
       NODE_ENV: production
+      RELEASE_TAG: app-latest
       APP_NAME: CICSMembership
     steps:
       - uses: actions/checkout@v5
@@ -80,3 +84,18 @@ jobs:
           name: cics-membership-ios-${{ github.sha }}
           path: dist/*.ipa
           retention-days: 30
+
+      # Stable public download link used by the CICS main page:
+      #   https://github.com/${{ github.repository }}/releases/download/app-latest/cics-membership-unsigned.ipa
+      - name: Publish to the app-latest release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp dist/cics-membership-*-unsigned.ipa "dist/cics-membership-unsigned.ipa"
+          gh release view "$RELEASE_TAG" >/dev/null 2>&1 ||
+            gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --latest \
+              --title "CICS Membership app (latest build)" \
+              --notes-file .github/release-notes.md ||
+            gh release view "$RELEASE_TAG" >/dev/null
+          gh release upload "$RELEASE_TAG" "dist/cics-membership-unsigned.ipa#iOS IPA, unsigned (${GITHUB_SHA::7})" --clobber

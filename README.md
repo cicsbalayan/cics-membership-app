@@ -50,8 +50,14 @@ GitHub Actions builds the app on every push to `main`:
 | `android.yml` | `android/`, `src/`, `assets/`, `app.json`, `package*.json` | Release APK |
 | `ios.yml` | `ios/`, `src/`, `assets/`, `app.json`, `package*.json` | Unsigned IPA |
 
-Both can also be started by hand from the Actions tab. Download the APK or IPA
-from the run's **Artifacts** section (kept for 30 days).
+Both can also be started by hand from the Actions tab. Each build on `main` is
+published to the rolling [`app-latest` release](../../releases/tag/app-latest),
+which keeps the same public download links (the CICS main page uses them):
+
+- Android: `releases/download/app-latest/cics-membership.apk`
+- iPhone: `releases/download/app-latest/cics-membership-unsigned.ipa`
+
+Every run's files are also under its **Artifacts** section for 30 days.
 
 Set the repository variable **`API_URL`** (Settings → Secrets and variables →
 Actions → Variables) to the admin platform's URL. It is baked into the app at
