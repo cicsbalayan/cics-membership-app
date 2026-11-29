@@ -9,3 +9,6 @@ be sideloaded with a tool such as AltStore or Sideloadly using your own Apple ID
 
 Sign up with your `@g.batstate-u.edu.ph` school email, then apply for
 membership in the app. The CICS Student Council reviews each application.
+
+Once installed, the app checks for newer builds by itself. On Android it
+downloads and installs them in a tap; on iPhone it links back here.

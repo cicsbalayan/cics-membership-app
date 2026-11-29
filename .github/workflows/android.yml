@@ -7,6 +7,8 @@ on:
     paths:
       - "android/**"
       - "src/**"
+      - "plugins/**"
+      - "index.ts"
       - "assets/**"
       - "app.json"
       - "package.json"
@@ -30,6 +32,10 @@ jobs:
     env:
       # Repository variable (Settings > Secrets and variables > Actions > Variables).
       EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
+      # The app compares its build number with latest-android.json on the
+      # release to offer in-app updates.
+      EXPO_PUBLIC_BUILD_NUMBER: ${{ github.run_number }}
+      EXPO_PUBLIC_BUILD_SHA: ${{ github.sha }}
       NODE_ENV: production
       RELEASE_TAG: app-latest
     steps:
@@ -57,7 +63,12 @@ jobs:
       # the download. Set here because prebuild regenerates android/.
       - name: Build APK
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
+        # appVersionCode (plugins/with-ci-version-code.js) makes each build an
+        # Android update of the previous one.
+        run: >-
+          ./gradlew assembleRelease --no-daemon
+          -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
+          -PappVersionCode=${{ github.run_number }}
 
       - name: Name the APK
         run: |
@@ -85,3 +96,15 @@ jobs:
               --notes-file .github/release-notes.md ||
             gh release view "$RELEASE_TAG" >/dev/null
           gh release upload "$RELEASE_TAG" "dist/cics-membership.apk#Android APK (${GITHUB_SHA::7})" --clobber
+
+          # Uploaded after the APK, so it never points at a build that isn't there yet.
+          jq -n \
+            --argjson build "$GITHUB_RUN_NUMBER" \
+            --arg version "$(jq -r .expo.version app.json)" \
+            --arg sha "$GITHUB_SHA" \
+            --arg url "https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/cics-membership.apk" \
+            --argjson size "$(stat -c %s dist/cics-membership.apk)" \
+            --arg publishedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '{build: $build, version: $version, sha: $sha, url: $url, size: $size, publishedAt: $publishedAt}' \
+            > dist/latest-android.json
+          gh release upload "$RELEASE_TAG" "dist/latest-android.json#Update manifest, Android" --clobber
