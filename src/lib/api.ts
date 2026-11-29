@@ -3,12 +3,19 @@ import { API_URL } from "@/lib/config"
 
 export class ApiError extends Error {
   constructor(
+    /** 0 means the request never reached the server (offline or timed out). */
     public status: number,
     message: string
   ) {
     super(message)
   }
+
+  get offline() {
+    return this.status === 0
+  }
 }
+
+const TIMEOUT_MS = 12_000
 
 /** Calls the admin platform's /api/v1 with the stored session cookie. */
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
@@ -19,7 +26,11 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
 
   let res: Response
   try {
-    res = await fetch(`${API_URL}${path}`, { ...init, credentials: "omit", headers })
+    res = await fetchWithTimeout(`${API_URL}${path}`, {
+      ...init,
+      credentials: "omit",
+      headers,
+    })
   } catch {
     throw new ApiError(0, "Can't reach the CICS server. Check your connection.")
   }
@@ -28,4 +39,15 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(res.status, body.error ?? "Something went wrong. Try again.")
   }
   return body as T
+}
+
+/** fetch that gives up after TIMEOUT_MS, so a dead connection falls back fast. */
+export async function fetchWithTimeout(url: string, init?: RequestInit) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+  try {
+    return await fetch(url, { ...init, signal: controller.signal })
+  } finally {
+    clearTimeout(timer)
+  }
 }

@@ -1,9 +1,9 @@
 import { Image } from "expo-image"
 import { router, useFocusEffect } from "expo-router"
 import { useCallback, useState } from "react"
-import { Pressable, RefreshControl, StyleSheet, View } from "react-native"
+import { Pressable, RefreshControl, StyleSheet, Text, View } from "react-native"
 
-import { CheckIcon, UserIcon } from "@/components/icons"
+import { BellIcon, CheckIcon, DownloadIcon, UserIcon } from "@/components/icons"
 import { HudPanel } from "@/components/hud-panel"
 import { MemberCard } from "@/components/member-card"
 import { NeonButton } from "@/components/neon-button"
@@ -11,19 +11,24 @@ import { Screen } from "@/components/screen"
 import { StatusPill } from "@/components/status-pill"
 import { Body, Heading, Readout, Title } from "@/components/text"
 import { authClient } from "@/lib/auth-client"
-import { formatDate, useMembership, type Membership } from "@/lib/membership"
-import { colors, glow, space } from "@/theme"
+import { formatDate, timeAgo, useMembership, type Membership } from "@/lib/membership"
+import { kindLabels, useNotifications } from "@/lib/notifications"
+import { formatSize, useAppUpdate } from "@/lib/updates"
+import { colors, fonts, glow, space } from "@/theme"
 
 export default function HomeScreen() {
   const { data: session } = authClient.useSession()
-  const { membership, loading, error, refresh } = useMembership()
+  const { membership, loading, error, savedAt, refresh } = useMembership()
+  const notifications = useNotifications()
   const [refreshing, setRefreshing] = useState(false)
 
   // Pick up the council's decision whenever the student comes back here.
+  const refreshInbox = notifications.refresh
   useFocusEffect(
     useCallback(() => {
       refresh()
-    }, [refresh])
+      refreshInbox()
+    }, [refresh, refreshInbox])
   )
 
   const firstName = session?.user.name.split(" ")[0] ?? "there"
@@ -37,7 +42,7 @@ export default function HomeScreen() {
           colors={[colors.cyan]}
           onRefresh={async () => {
             setRefreshing(true)
-            await refresh()
+            await Promise.all([refresh(), notifications.refresh()])
             setRefreshing(false)
           }}
         />
@@ -48,21 +53,50 @@ export default function HomeScreen() {
           <Image source={require("@/assets/images/icon.png")} style={styles.brandIcon} />
           <Readout style={{ color: colors.text }}>CICS · Membership</Readout>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Profile"
-          hitSlop={10}
-          onPress={() => router.push("/profile")}
-          style={styles.profile}
-        >
-          <UserIcon size={20} color={colors.cyan} />
-        </Pressable>
+        <View style={styles.actions}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              notifications.unread > 0
+                ? `Notifications, ${notifications.unread} unread`
+                : "Notifications"
+            }
+            hitSlop={10}
+            onPress={() => router.push("/notifications")}
+            style={styles.profile}
+          >
+            <BellIcon size={20} color={colors.cyan} />
+            {notifications.unread > 0 && (
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>
+                  {notifications.unread > 9 ? "9+" : notifications.unread}
+                </Text>
+              </View>
+            )}
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Profile"
+            hitSlop={10}
+            onPress={() => router.push("/profile")}
+            style={styles.profile}
+          >
+            <UserIcon size={20} color={colors.cyan} />
+          </Pressable>
+        </View>
       </View>
 
       <View style={{ gap: 6 }}>
         <Readout style={{ color: colors.cyan }}>Member console</Readout>
         <Title>Hi, {firstName}</Title>
+        {savedAt && (
+          <Readout style={{ color: colors.amber, fontSize: 10 }}>
+            Saved {timeAgo(savedAt)} · refreshes when you&apos;re back online
+          </Readout>
+        )}
       </View>
+
+      <UpdateBanner />
 
       {loading ? (
         <HudPanel>
@@ -83,7 +117,58 @@ export default function HomeScreen() {
       ) : (
         <Approved membership={membership} />
       )}
+
+      <LatestNotice />
     </Screen>
+  )
+}
+
+/** Shown on Android and iPhone builds from CI when a newer one is out. */
+function UpdateBanner() {
+  const { release, status } = useAppUpdate()
+  if (!release || status === "current") return null
+  const size = formatSize(release.size)
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.push("/update")}
+      style={styles.update}
+    >
+      <DownloadIcon color={colors.mint} />
+      <View style={{ flex: 1 }}>
+        <Text style={styles.updateTitle}>Update available</Text>
+        <Body style={{ fontSize: 13, lineHeight: 18 }}>
+          Build {release.build}
+          {size ? ` · ${size}` : ""} · tap to {status === "downloading" ? "see progress" : "install"}
+        </Body>
+      </View>
+    </Pressable>
+  )
+}
+
+/** The newest council notification, so it's seen without opening the inbox. */
+function LatestNotice() {
+  const { items } = useNotifications()
+  const latest = items[0]
+  if (!latest) return null
+  return (
+    <Pressable accessibilityRole="button" onPress={() => router.push("/notifications")}>
+      <HudPanel accent={latest.read ? colors.violet : colors.cyan}>
+        <View style={styles.noticeHead}>
+          <Readout style={{ color: latest.read ? colors.muted : colors.cyan }}>
+            Latest from the council
+          </Readout>
+          <Readout style={{ fontSize: 10, letterSpacing: 1 }}>{timeAgo(latest.createdAt)}</Readout>
+        </View>
+        <Heading style={{ fontSize: 17, lineHeight: 23 }}>{latest.title}</Heading>
+        <Body style={{ fontSize: 14 }} numberOfLines={2}>
+          {latest.body}
+        </Body>
+        <Readout style={{ fontSize: 10, color: colors.cyan }}>
+          {kindLabels[latest.kind]} · open inbox
+        </Readout>
+      </HudPanel>
+    </Pressable>
   )
 }
 
@@ -218,6 +303,34 @@ function Summary({ membership }: { membership: Membership }) {
 const styles = StyleSheet.create({
   topBar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   brand: { flexDirection: "row", alignItems: "center", gap: 10 },
+  actions: { flexDirection: "row", gap: 10 },
+  badge: {
+    position: "absolute",
+    top: -4,
+    right: -4,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    backgroundColor: colors.rose,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 2,
+    borderColor: colors.room,
+  },
+  badgeText: { color: "#fff", fontFamily: fonts.bold, fontSize: 10, lineHeight: 12 },
+  update: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "rgba(62, 240, 166, 0.45)",
+    backgroundColor: "rgba(62, 240, 166, 0.08)",
+    padding: 14,
+  },
+  updateTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: 15 },
+  noticeHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   brandIcon: { width: 30, height: 30, borderRadius: 8 },
   profile: {
     width: 42,

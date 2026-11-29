@@ -10,6 +10,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context"
 
 import { GridBackdrop } from "@/components/grid-backdrop"
+import { OfflineBanner } from "@/components/offline-banner"
 import { colors, space } from "@/theme"
 
 export function Screen({
@@ -36,10 +37,14 @@ export function Screen({
               refreshControl={refreshControl}
               showsVerticalScrollIndicator={false}
             >
+              <OfflineBanner />
               {children}
             </ScrollView>
           ) : (
-            <View style={[styles.content, styles.safe]}>{children}</View>
+            <View style={[styles.content, styles.safe]}>
+              <OfflineBanner />
+              {children}
+            </View>
           )}
         </KeyboardAvoidingView>
       </SafeAreaView>

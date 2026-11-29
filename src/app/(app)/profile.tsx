@@ -1,4 +1,4 @@
-import Constants from "expo-constants"
+import { router } from "expo-router"
 import { useState } from "react"
 import { StyleSheet, View } from "react-native"
 
@@ -9,13 +9,17 @@ import { ScreenHeader } from "@/components/screen-header"
 import { StatusPill } from "@/components/status-pill"
 import { Body, Heading, Mono, Readout } from "@/components/text"
 import { authClient } from "@/lib/auth-client"
-import { API_URL } from "@/lib/config"
+import { clearCache } from "@/lib/cache"
+import { API_URL, BUILD_NUMBER } from "@/lib/config"
+import { forgetAccount } from "@/lib/inbox"
 import { useMembership } from "@/lib/membership"
+import { APP_VERSION, useAppUpdate } from "@/lib/updates"
 import { colors } from "@/theme"
 
 export default function ProfileScreen() {
   const { data: session } = authClient.useSession()
   const { membership } = useMembership()
+  const { release } = useAppUpdate()
   const [signingOut, setSigningOut] = useState(false)
 
   return (
@@ -38,11 +42,20 @@ export default function ProfileScreen() {
       </HudPanel>
 
       <NeonButton
+        label={release ? `Update available · build ${release.build}` : "Check for updates"}
+        variant="outline"
+        onPress={() => router.push("/update")}
+      />
+
+      <NeonButton
         label="Sign out"
         variant="danger"
         loading={signingOut}
         onPress={async () => {
           setSigningOut(true)
+          // Saved data and background checks belong to this account only.
+          clearCache()
+          await forgetAccount().catch(() => undefined)
           // The root layout switches back to sign-in once the session clears.
           await authClient.signOut()
         }}
@@ -50,7 +63,7 @@ export default function ProfileScreen() {
 
       <View style={{ gap: 4, alignItems: "center", marginTop: 12 }}>
         <Readout style={{ fontSize: 10 }}>
-          v{Constants.expoConfig?.version ?? "1.0.0"} · CICS Student Council
+          v{APP_VERSION} · build {BUILD_NUMBER || "dev"} · CICS Student Council
         </Readout>
         <Mono style={{ fontSize: 11, color: colors.faint }}>{API_URL.replace(/^https?:\/\//, "")}</Mono>
       </View>

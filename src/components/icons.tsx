@@ -39,3 +39,36 @@ export function UserIcon({ size = 20, color = colors.text }: IconProps) {
     </Svg>
   )
 }
+
+export function BellIcon({ size = 20, color = colors.text }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M6 16.5V11a6 6 0 1112 0v5.5l1.5 2H4.5l1.5-2z"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      <Path d="M10 21h4" stroke={color} strokeWidth={2} strokeLinecap="round" />
+    </Svg>
+  )
+}
+
+export function DownloadIcon({ size = 20, color = colors.text }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M5 19.5h14" stroke={color} strokeWidth={2} strokeLinecap="round" />
+    </Svg>
+  )
+}
+
+export function OfflineIcon({ size = 16, color = colors.text }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M2.5 9a14 14 0 0119 0M5.5 12.5a9.5 9.5 0 0113 0M8.5 16a5 5 0 017 0" stroke={color} strokeWidth={2} strokeLinecap="round" />
+      <Circle cx={12} cy={19.5} r={1.2} fill={color} />
+      <Path d="M3 3l18 18" stroke={color} strokeWidth={2} strokeLinecap="round" />
+    </Svg>
+  )
+}
