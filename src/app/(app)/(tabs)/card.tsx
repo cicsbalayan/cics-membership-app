@@ -1,10 +1,9 @@
-import { router } from "expo-router"
 import { View } from "react-native"
 
 import { HudPanel } from "@/components/hud-panel"
 import { QrIcon } from "@/components/icons"
 import { MemberCard } from "@/components/member-card"
-import { NeonButton } from "@/components/neon-button"
+import { MembersOnly } from "@/components/members-only"
 import { Screen } from "@/components/screen"
 import { ScreenHeader } from "@/components/screen-header"
 import { Body, Readout } from "@/components/text"
@@ -17,16 +16,15 @@ export default function CardScreen() {
   if (membership?.status !== "approved") {
     return (
       <Screen>
-        <ScreenHeader kicker="Digital ID" title="Not available yet" />
-        <Body>Your digital ID appears here once the council approves your membership.</Body>
-        <NeonButton label="Back to home" variant="outline" onPress={() => router.dismissTo("/")} />
+        <ScreenHeader kicker="Digital ID" title="Not available yet" back={false} />
+        <MembersOnly feature="Your digital ID" />
       </Screen>
     )
   }
 
   return (
     <Screen>
-      <ScreenHeader kicker="Digital ID" title="CICS member" />
+      <ScreenHeader kicker="Digital ID" title="CICS member" back={false} />
       <MemberCard membership={membership} />
       <HudPanel accent={colors.violet}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>

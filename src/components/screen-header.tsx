@@ -19,23 +19,25 @@ export function ScreenHeader({
 }) {
   return (
     <View style={styles.wrap}>
-      <View style={styles.row}>
-        {back ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-            hitSlop={12}
-            onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-            style={styles.back}
-          >
-            <ChevronLeft />
-          </Pressable>
-        ) : (
-          <View />
-        )}
-        {right}
-      </View>
-      <View style={styles.kickerRow}>
+      {(back || right) && (
+        <View style={styles.row}>
+          {back ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+              hitSlop={12}
+              onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+              style={styles.back}
+            >
+              <ChevronLeft />
+            </Pressable>
+          ) : (
+            <View />
+          )}
+          {right}
+        </View>
+      )}
+      <View style={[styles.kickerRow, !back && !right && { marginTop: 0 }]}>
         <View style={styles.rule} />
         <Readout style={{ color: colors.cyan }}>{kicker}</Readout>
       </View>

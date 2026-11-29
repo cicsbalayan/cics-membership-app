@@ -9,6 +9,8 @@ with a QR code the council can verify.
 - **Track** your application while the council reviews it.
 - **Show** your digital ID. Its QR opens a live check on the council's site,
   so a revoked ID can't pass as valid.
+- **Use member services.** Perks, links and request desks the council runs.
+  Members-only services stay locked until the council approves you.
 - **Hear from the council.** Announcements, updates and personal messages
   arrive in the app's inbox and as phone notifications.
 - **Stay current.** The app notices new builds and installs them (Android) or
@@ -32,7 +34,9 @@ npx expo run:android        # or: npx expo run:ios (macOS only)
 ```
 index.ts            entry: defines the background task, then loads Expo Router
 src/app/(auth)/     sign in, sign up
-src/app/(app)/      home, apply, digital ID, notifications, profile (signed-in only)
+src/app/(app)/      signed-in only: apply, service/[id], and (tabs)/
+src/app/(app)/(tabs)/  bottom navigation: home, services, digital ID, inbox, profile
+src/app/maintenance.tsx  shown instead of the app while the council switches it off
 src/app/update.tsx  app update screen (signed in or out)
 src/components/     HUD panels, neon buttons, the member card
 src/lib/            API client, auth, membership, inbox, updates, offline cache
@@ -42,6 +46,18 @@ android/  ios/      native projects, generated from app.json
 ```
 
 ## How it works
+
+**Feature flags.** The council can switch off the whole app (maintenance),
+new accounts, membership applications or services from the admin console.
+The app reads the switches from the public, cached `/api/v1/config` on
+launch, on returning to the foreground and every two minutes, and keeps the
+last copy on the phone. When the server refuses a request because a switch
+is off (503 with a `flag`), the app follows it straight away
+(`src/lib/flags.tsx`).
+
+**Members only.** The Services tab lists every service, but members-only ones
+come back from the server locked, without their details or link, until the
+student's membership is approved. The digital ID tab works the same way.
 
 **Online-first.** Every screen asks the admin platform for fresh data. The
 last good copy of the membership and the inbox is saved on the phone

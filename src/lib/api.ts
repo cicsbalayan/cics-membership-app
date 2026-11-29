@@ -17,6 +17,20 @@ export class ApiError extends Error {
 
 const TIMEOUT_MS = 12_000
 
+type FlagBlock = { flag: string; message: string }
+const flagListeners = new Set<(block: FlagBlock) => void>()
+
+/**
+ * Called whenever the server answers 503 because the council switched part
+ * of the app off, so the app can switch with it before its next check.
+ */
+export function onFlagBlocked(listener: (block: FlagBlock) => void) {
+  flagListeners.add(listener)
+  return () => {
+    flagListeners.delete(listener)
+  }
+}
+
 /** Calls the admin platform's /api/v1 with the stored session cookie. */
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const cookie = await authClient.getCookie()
@@ -34,7 +48,11 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   } catch {
     throw new ApiError(0, "Can't reach the CICS server. Check your connection.")
   }
-  const body = (await res.json().catch(() => ({}))) as { error?: string }
+  const body = (await res.json().catch(() => ({}))) as { error?: string; flag?: string }
+  if (res.status === 503 && body.flag) {
+    const block = { flag: body.flag, message: body.error ?? "" }
+    flagListeners.forEach((listener) => listener(block))
+  }
   if (!res.ok) {
     throw new ApiError(res.status, body.error ?? "Something went wrong. Try again.")
   }

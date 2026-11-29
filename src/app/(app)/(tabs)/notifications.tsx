@@ -63,7 +63,7 @@ export default function NotificationsScreen() {
         />
       }
     >
-      <ScreenHeader kicker="Inbox" title="Notifications" />
+      <ScreenHeader kicker="Inbox" title="Notifications" back={false} />
 
       {permitted === false && (
         <HudPanel accent={colors.amber}>

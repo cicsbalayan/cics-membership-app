@@ -9,6 +9,7 @@ import { NeonButton } from "@/components/neon-button"
 import { Screen } from "@/components/screen"
 import { ScreenHeader } from "@/components/screen-header"
 import { Body, Readout } from "@/components/text"
+import { useFlags } from "@/lib/flags"
 import { useMembership } from "@/lib/membership"
 import { colors, fonts, radius } from "@/theme"
 
@@ -16,6 +17,7 @@ type Errors = Partial<Record<"fullName" | "srCode" | "section" | "contactNumber"
 
 export default function ApplyScreen() {
   const { membership, submit } = useMembership()
+  const { flags } = useFlags()
   // A rejected application comes back prefilled so the student only fixes what's wrong.
   const prev = membership?.status === "rejected" ? membership : null
 
@@ -37,6 +39,17 @@ export default function ApplyScreen() {
             ? "You're already a CICS member."
             : "Your application is with the council. You can't edit it while it's under review."}
         </Body>
+      </Screen>
+    )
+  }
+
+  if (!flags.applications.enabled) {
+    return (
+      <Screen>
+        <ScreenHeader kicker="Application" title="Applications closed" />
+        <HudPanel accent={colors.amber}>
+          <Body style={{ color: colors.text }}>{flags.applications.message}</Body>
+        </HudPanel>
       </Screen>
     )
   }

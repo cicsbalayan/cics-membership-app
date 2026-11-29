@@ -17,6 +17,7 @@ import { StatusBar } from "expo-status-bar"
 import { useEffect } from "react"
 
 import { authClient } from "@/lib/auth-client"
+import { FlagsProvider, useFlags } from "@/lib/flags"
 import { UpdateProvider } from "@/lib/updates"
 import { colors } from "@/theme"
 
@@ -65,6 +66,19 @@ const navTheme = {
 }
 
 export default function RootLayout() {
+  return (
+    <FlagsProvider>
+      <UpdateProvider>
+        <ThemeProvider value={navTheme}>
+          <StatusBar style="light" />
+          <RootStack />
+        </ThemeProvider>
+      </UpdateProvider>
+    </FlagsProvider>
+  )
+}
+
+function RootStack() {
   const [fontsLoaded] = useFonts({
     Saira_400Regular,
     Saira_500Medium,
@@ -75,7 +89,10 @@ export default function RootLayout() {
     GeistMono_600SemiBold,
   })
   const { data: session, isPending } = authClient.useSession()
-  const ready = fontsLoaded && !isPending
+  const { flags, ready: flagsReady } = useFlags()
+  const ready = fontsLoaded && !isPending && flagsReady
+  // The council's kill switch: nothing but the maintenance screen while it's off.
+  const appOn = flags.app.enabled
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync()
@@ -85,26 +102,24 @@ export default function RootLayout() {
   if (!ready) return null
 
   return (
-    <UpdateProvider>
-      <ThemeProvider value={navTheme}>
-        <StatusBar style="light" />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.room },
-            animation: "fade",
-          }}
-        >
-          <Stack.Protected guard={!!session}>
-            <Stack.Screen name="(app)" />
-          </Stack.Protected>
-          <Stack.Protected guard={!session}>
-            <Stack.Screen name="(auth)" />
-          </Stack.Protected>
-          {/* Reachable signed in or out, e.g. from an "update available" notification. */}
-          <Stack.Screen name="update" options={{ animation: "slide_from_bottom" }} />
-        </Stack>
-      </ThemeProvider>
-    </UpdateProvider>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.room },
+        animation: "fade",
+      }}
+    >
+      <Stack.Protected guard={appOn && !!session}>
+        <Stack.Screen name="(app)" />
+      </Stack.Protected>
+      <Stack.Protected guard={appOn && !session}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+      <Stack.Protected guard={!appOn}>
+        <Stack.Screen name="maintenance" />
+      </Stack.Protected>
+      {/* Reachable signed in or out, e.g. from an "update available" notification. */}
+      <Stack.Screen name="update" options={{ animation: "slide_from_bottom" }} />
+    </Stack>
   )
 }

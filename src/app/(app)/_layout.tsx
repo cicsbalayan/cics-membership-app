@@ -15,11 +15,10 @@ export default function AppLayout() {
             animation: "slide_from_right",
           }}
         >
-          <Stack.Screen name="index" />
+          {/* Home, services, digital ID, inbox and profile, with the bottom navigation. */}
+          <Stack.Screen name="(tabs)" />
           <Stack.Screen name="apply" />
-          <Stack.Screen name="card" />
-          <Stack.Screen name="profile" />
-          <Stack.Screen name="notifications" />
+          <Stack.Screen name="service/[id]" />
         </Stack>
       </NotificationsProvider>
     </MembershipProvider>

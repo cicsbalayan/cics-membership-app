@@ -7,12 +7,14 @@ import { Field } from "@/components/field"
 import { HudPanel } from "@/components/hud-panel"
 import { NeonButton } from "@/components/neon-button"
 import { Screen } from "@/components/screen"
-import { Body } from "@/components/text"
+import { Body, Readout } from "@/components/text"
 import { authClient } from "@/lib/auth-client"
 import { SCHOOL_EMAIL_DOMAIN } from "@/lib/config"
+import { useFlags } from "@/lib/flags"
 import { colors, fonts } from "@/theme"
 
 export default function SignUpScreen() {
+  const { flags } = useFlags()
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -48,50 +50,57 @@ export default function SignUpScreen() {
   return (
     <Screen>
       <BrandHero subtitle="Create your account with your BatStateU school email." />
-      <HudPanel>
-        <Field
-          label="Name"
-          placeholder="Juan Dela Cruz"
-          value={name}
-          onChangeText={setName}
-          autoComplete="name"
-          textContentType="name"
-        />
-        <Field
-          label="School email"
-          placeholder={`23-12345@${SCHOOL_EMAIL_DOMAIN}`}
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          autoComplete="email"
-          keyboardType="email-address"
-          textContentType="username"
-          error={emailError}
-        />
-        <Field
-          label="Password"
-          placeholder="At least 8 characters"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          autoComplete="new-password"
-          textContentType="newPassword"
-        />
-        <Field
-          label="Confirm password"
-          placeholder="Type it again"
-          value={confirm}
-          onChangeText={setConfirm}
-          secureTextEntry
-          autoComplete="new-password"
-          textContentType="newPassword"
-          error={confirmError}
-          returnKeyType="go"
-          onSubmitEditing={signUp}
-        />
-        {error && <Body style={styles.error}>{error}</Body>}
-        <NeonButton label="Create account" onPress={signUp} loading={loading} />
-      </HudPanel>
+      {!flags.signUps.enabled ? (
+        <HudPanel accent={colors.amber}>
+          <Readout style={{ color: colors.amber }}>Sign-ups closed</Readout>
+          <Body style={{ color: colors.text }}>{flags.signUps.message}</Body>
+        </HudPanel>
+      ) : (
+        <HudPanel>
+          <Field
+            label="Name"
+            placeholder="Juan Dela Cruz"
+            value={name}
+            onChangeText={setName}
+            autoComplete="name"
+            textContentType="name"
+          />
+          <Field
+            label="School email"
+            placeholder={`23-12345@${SCHOOL_EMAIL_DOMAIN}`}
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            autoComplete="email"
+            keyboardType="email-address"
+            textContentType="username"
+            error={emailError}
+          />
+          <Field
+            label="Password"
+            placeholder="At least 8 characters"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            autoComplete="new-password"
+            textContentType="newPassword"
+          />
+          <Field
+            label="Confirm password"
+            placeholder="Type it again"
+            value={confirm}
+            onChangeText={setConfirm}
+            secureTextEntry
+            autoComplete="new-password"
+            textContentType="newPassword"
+            error={confirmError}
+            returnKeyType="go"
+            onSubmitEditing={signUp}
+          />
+          {error && <Body style={styles.error}>{error}</Body>}
+          <NeonButton label="Create account" onPress={signUp} loading={loading} />
+        </HudPanel>
+      )}
       <Body style={styles.switch}>
         Already have an account?{" "}
         <Link href="/sign-in" style={styles.link}>

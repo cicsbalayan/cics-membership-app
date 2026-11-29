@@ -3,9 +3,10 @@ import { router, useFocusEffect } from "expo-router"
 import { useCallback, useState } from "react"
 import { Pressable, RefreshControl, StyleSheet, Text, View } from "react-native"
 
-import { BellIcon, CheckIcon, DownloadIcon, UserIcon } from "@/components/icons"
+import { CheckIcon, DownloadIcon } from "@/components/icons"
 import { HudPanel } from "@/components/hud-panel"
 import { MemberCard } from "@/components/member-card"
+import { ApplyAction } from "@/components/members-only"
 import { NeonButton } from "@/components/neon-button"
 import { Screen } from "@/components/screen"
 import { StatusPill } from "@/components/status-pill"
@@ -52,37 +53,6 @@ export default function HomeScreen() {
         <View style={styles.brand}>
           <Image source={require("@/assets/images/icon.png")} style={styles.brandIcon} />
           <Readout style={{ color: colors.text }}>CICS · Membership</Readout>
-        </View>
-        <View style={styles.actions}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={
-              notifications.unread > 0
-                ? `Notifications, ${notifications.unread} unread`
-                : "Notifications"
-            }
-            hitSlop={10}
-            onPress={() => router.push("/notifications")}
-            style={styles.profile}
-          >
-            <BellIcon size={20} color={colors.cyan} />
-            {notifications.unread > 0 && (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>
-                  {notifications.unread > 9 ? "9+" : notifications.unread}
-                </Text>
-              </View>
-            )}
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Profile"
-            hitSlop={10}
-            onPress={() => router.push("/profile")}
-            style={styles.profile}
-          >
-            <UserIcon size={20} color={colors.cyan} />
-          </Pressable>
         </View>
       </View>
 
@@ -189,7 +159,7 @@ function NotMember() {
           Membership is open to every CICS student. Apply in a minute with your
           school details.
         </Body>
-        <NeonButton label="Start application" onPress={() => router.push("/apply")} />
+        <ApplyAction />
       </HudPanel>
       <HudPanel accent={colors.violet}>
         <Readout>How it works</Readout>
@@ -258,7 +228,7 @@ function Rejected({ membership }: { membership: Membership }) {
           <Body style={{ color: colors.text }}>{membership.reviewNote}</Body>
         </View>
       )}
-      <NeonButton label="Fix and resubmit" onPress={() => router.push("/apply")} />
+      <ApplyAction label="Fix and resubmit" />
     </HudPanel>
   )
 }
@@ -270,6 +240,11 @@ function Approved({ membership }: { membership: Membership }) {
         <MemberCard membership={membership} compact />
       </Pressable>
       <NeonButton label="Open digital ID" onPress={() => router.push("/card")} />
+      <NeonButton
+        label="Browse member services"
+        variant="outline"
+        onPress={() => router.push("/services")}
+      />
       <HudPanel accent={colors.mint}>
         <StatusPill status="approved" />
         <Body>
@@ -303,22 +278,6 @@ function Summary({ membership }: { membership: Membership }) {
 const styles = StyleSheet.create({
   topBar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   brand: { flexDirection: "row", alignItems: "center", gap: 10 },
-  actions: { flexDirection: "row", gap: 10 },
-  badge: {
-    position: "absolute",
-    top: -4,
-    right: -4,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    paddingHorizontal: 4,
-    backgroundColor: colors.rose,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderColor: colors.room,
-  },
-  badgeText: { color: "#fff", fontFamily: fonts.bold, fontSize: 10, lineHeight: 12 },
   update: {
     flexDirection: "row",
     alignItems: "center",
@@ -332,16 +291,6 @@ const styles = StyleSheet.create({
   updateTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: 15 },
   noticeHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   brandIcon: { width: 30, height: 30, borderRadius: 8 },
-  profile: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    borderWidth: 1,
-    borderColor: "rgba(92, 225, 255, 0.4)",
-    backgroundColor: "rgba(92, 225, 255, 0.08)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
   step: { flexDirection: "row", gap: space.md, alignItems: "flex-start" },
   stepNo: {
     width: 34,

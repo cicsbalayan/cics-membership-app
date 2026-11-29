@@ -24,7 +24,7 @@ export default function ProfileScreen() {
 
   return (
     <Screen>
-      <ScreenHeader kicker="Account" title="Profile" />
+      <ScreenHeader kicker="Account" title="Profile" back={false} />
       <HudPanel>
         <Readout>Signed in as</Readout>
         <Heading>{session?.user.name}</Heading>
