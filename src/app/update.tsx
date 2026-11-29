@@ -3,11 +3,11 @@ import { useCallback } from "react"
 import { Platform, StyleSheet, View } from "react-native"
 
 import { DownloadIcon } from "@/components/icons"
-import { HudPanel } from "@/components/hud-panel"
-import { NeonButton } from "@/components/neon-button"
+import { Button } from "@/components/button"
+import { Panel } from "@/components/panel"
 import { Screen } from "@/components/screen"
 import { ScreenHeader } from "@/components/screen-header"
-import { Body, Heading, Mono, Readout } from "@/components/text"
+import { Body, Heading, Label, Mono } from "@/components/text"
 import { BUILD_NUMBER, BUILD_SHA } from "@/lib/config"
 import { formatDate } from "@/lib/membership"
 import { APP_VERSION, UPDATES_ENABLED, formatSize, useAppUpdate } from "@/lib/updates"
@@ -28,43 +28,43 @@ export default function UpdateScreen() {
 
   return (
     <Screen>
-      <ScreenHeader kicker="App" title="Updates" />
+      <ScreenHeader title="App updates" />
 
-      <HudPanel>
-        <Readout>This phone</Readout>
+      <Panel>
+        <Label style={{ color: colors.text }}>This phone</Label>
         <View style={styles.row}>
           <Body>Version</Body>
           <Mono>
-            {APP_VERSION} · build {BUILD_NUMBER || "dev"}
+            {APP_VERSION}, build {BUILD_NUMBER || "dev"}
           </Mono>
         </View>
         <View style={styles.row}>
           <Body>Commit</Body>
           <Mono style={{ color: colors.muted }}>{BUILD_SHA}</Mono>
         </View>
-      </HudPanel>
+      </Panel>
 
       {!UPDATES_ENABLED ? (
-        <HudPanel accent={colors.violet}>
+        <Panel tone="brand">
           <Body>
             This is a development build, so it doesn&apos;t check for updates. Builds
             from the app-latest release do.
           </Body>
-        </HudPanel>
+        </Panel>
       ) : status === "checking" && !release ? (
-        <HudPanel>
-          <Readout>Checking for updates…</Readout>
-        </HudPanel>
+        <Panel>
+          <Label>Checking for updates…</Label>
+        </Panel>
       ) : release ? (
-        <HudPanel accent={colors.mint}>
+        <Panel>
           <View style={styles.title}>
-            <DownloadIcon color={colors.mint} />
+            <DownloadIcon color={colors.green} />
             <Heading>Update available</Heading>
           </View>
           <View style={styles.row}>
             <Body>New version</Body>
-            <Mono style={{ color: colors.mint }}>
-              {release.version || APP_VERSION} · build {release.build}
+            <Mono style={{ color: colors.green }}>
+              {release.version || APP_VERSION}, build {release.build}
             </Mono>
           </View>
           {release.publishedAt ? (
@@ -85,12 +85,12 @@ export default function UpdateScreen() {
               <View style={styles.track}>
                 <View style={[styles.fill, { width: `${Math.round(progress * 100)}%` }]} />
               </View>
-              <Readout style={{ fontSize: 10 }}>Downloading… {Math.round(progress * 100)}%</Readout>
+              <Label>Downloading… {Math.round(progress * 100)}%</Label>
             </View>
           )}
-          {error && <Body style={{ color: colors.rose, fontSize: 14 }}>{error}</Body>}
+          {error && <Body style={{ color: colors.red, fontSize: 14 }}>{error}</Body>}
 
-          <NeonButton
+          <Button
             label={
               android
                 ? status === "installing"
@@ -106,9 +106,9 @@ export default function UpdateScreen() {
               ? "Android asks you to confirm the install. The first time, it may also ask you to allow installs from CICS Membership: tap Settings, turn it on, then go back. You stay signed in."
               : "iPhones can't update sideloaded apps by themselves. Download the new IPA and install it with AltStore or Sideloadly, like the first time."}
           </Body>
-        </HudPanel>
+        </Panel>
       ) : (
-        <HudPanel>
+        <Panel>
           <Heading style={{ fontSize: 18 }}>
             {status === "error" ? "Couldn't check for updates" : "You're up to date"}
           </Heading>
@@ -119,8 +119,8 @@ export default function UpdateScreen() {
               The app checks by itself and lets you know when a new version is out.
             </Body>
           )}
-          <NeonButton label="Check again" variant="outline" onPress={() => check(true)} />
-        </HudPanel>
+          <Button label="Check again" variant="secondary" onPress={() => check(true)} />
+        </Panel>
       )}
     </Screen>
   )
@@ -131,8 +131,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.lineStrong,
     paddingTop: 10,
   },
   title: { flexDirection: "row", alignItems: "center", gap: 10 },
@@ -142,5 +142,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.line,
     overflow: "hidden",
   },
-  fill: { height: 6, borderRadius: 3, backgroundColor: colors.mint },
+  fill: { height: 6, borderRadius: 3, backgroundColor: colors.green },
 })

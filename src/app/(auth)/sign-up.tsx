@@ -4,10 +4,10 @@ import { StyleSheet, Text } from "react-native"
 
 import { BrandHero } from "@/components/brand-hero"
 import { Field } from "@/components/field"
-import { HudPanel } from "@/components/hud-panel"
-import { NeonButton } from "@/components/neon-button"
+import { Button } from "@/components/button"
+import { Panel } from "@/components/panel"
 import { Screen } from "@/components/screen"
-import { Body, Readout } from "@/components/text"
+import { Body, Heading } from "@/components/text"
 import { authClient } from "@/lib/auth-client"
 import { SCHOOL_EMAIL_DOMAIN } from "@/lib/config"
 import { useFlags } from "@/lib/flags"
@@ -51,12 +51,12 @@ export default function SignUpScreen() {
     <Screen>
       <BrandHero subtitle="Create your account with your BatStateU school email." />
       {!flags.signUps.enabled ? (
-        <HudPanel accent={colors.amber}>
-          <Readout style={{ color: colors.amber }}>Sign-ups closed</Readout>
+        <Panel tone="warning">
+          <Heading style={{ color: colors.amber }}>Sign-ups are closed</Heading>
           <Body style={{ color: colors.text }}>{flags.signUps.message}</Body>
-        </HudPanel>
+        </Panel>
       ) : (
-        <HudPanel>
+        <Panel>
           <Field
             label="Name"
             placeholder="Juan Dela Cruz"
@@ -98,8 +98,8 @@ export default function SignUpScreen() {
             onSubmitEditing={signUp}
           />
           {error && <Body style={styles.error}>{error}</Body>}
-          <NeonButton label="Create account" onPress={signUp} loading={loading} />
-        </HudPanel>
+          <Button label="Create account" onPress={signUp} loading={loading} />
+        </Panel>
       )}
       <Body style={styles.switch}>
         Already have an account?{" "}
@@ -112,7 +112,7 @@ export default function SignUpScreen() {
 }
 
 const styles = StyleSheet.create({
-  error: { color: colors.rose, fontSize: 14 },
+  error: { color: colors.red, fontSize: 14 },
   switch: { textAlign: "center" },
-  link: { color: colors.cyan, fontFamily: fonts.semibold },
+  link: { color: colors.navy, fontFamily: fonts.semibold },
 })

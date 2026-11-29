@@ -6,8 +6,8 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "cicsmember",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#060a18",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F2F2EF",
     "ios": {
       "bundleIdentifier": "com.cicsbalayan.membership",
       "supportsTablet": false,
@@ -37,7 +37,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#060a18",
+          "backgroundColor": "#F2F2EF",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 180
         }
@@ -47,7 +47,7 @@
         "expo-notifications",
         {
           "icon": "./assets/images/notification-icon.png",
-          "color": "#5ce1ff",
+          "color": "#1D2D6E",
           "enableRemoteNotifications": false
         }
       ],

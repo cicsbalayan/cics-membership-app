@@ -12,7 +12,7 @@ export function ChevronLeft({ size = 22, color = colors.text }: IconProps) {
   )
 }
 
-export function CheckIcon({ size = 16, color = colors.ink }: IconProps) {
+export function CheckIcon({ size = 16, color = colors.text }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path d="M5 12.5l4.5 4.5L19 7.5" stroke={color} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
@@ -20,7 +20,7 @@ export function CheckIcon({ size = 16, color = colors.ink }: IconProps) {
   )
 }
 
-export function QrIcon({ size = 20, color = colors.cyan }: IconProps) {
+export function QrIcon({ size = 20, color = colors.navy }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Rect x={3} y={3} width={7} height={7} rx={1.5} stroke={color} strokeWidth={2} />

@@ -4,14 +4,14 @@ import { useState } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 
 import { Field } from "@/components/field"
-import { HudPanel } from "@/components/hud-panel"
-import { NeonButton } from "@/components/neon-button"
+import { Button } from "@/components/button"
+import { Panel } from "@/components/panel"
 import { Screen } from "@/components/screen"
 import { ScreenHeader } from "@/components/screen-header"
-import { Body, Readout } from "@/components/text"
+import { Body, Label } from "@/components/text"
 import { useFlags } from "@/lib/flags"
 import { useMembership } from "@/lib/membership"
-import { colors, fonts, radius } from "@/theme"
+import { colors, fonts, radius, shadows } from "@/theme"
 
 type Errors = Partial<Record<"fullName" | "srCode" | "section" | "contactNumber", string>>
 
@@ -33,7 +33,7 @@ export default function ApplyScreen() {
   if (membership && membership.status !== "rejected") {
     return (
       <Screen>
-        <ScreenHeader kicker="Application" title="Already submitted" />
+        <ScreenHeader title="Already submitted" />
         <Body>
           {membership.status === "approved"
             ? "You're already a CICS member."
@@ -46,10 +46,10 @@ export default function ApplyScreen() {
   if (!flags.applications.enabled) {
     return (
       <Screen>
-        <ScreenHeader kicker="Application" title="Applications closed" />
-        <HudPanel accent={colors.amber}>
+        <ScreenHeader title="Applications are closed" />
+        <Panel tone="warning">
           <Body style={{ color: colors.text }}>{flags.applications.message}</Body>
-        </HudPanel>
+        </Panel>
       </Screen>
     )
   }
@@ -93,12 +93,11 @@ export default function ApplyScreen() {
   return (
     <Screen>
       <ScreenHeader
-        kicker={prev ? "Resubmit application" : "Membership application"}
-        title="Your school details"
+        title={prev ? "Resubmit your application" : "Apply for membership"}
+        subtitle="The council uses these details to confirm you're a CICS student."
       />
-      <Body>The council uses these to confirm you&apos;re a CICS student.</Body>
 
-      <HudPanel>
+      <Panel style={{ gap: 18 }}>
         <Field
           label="Full name"
           placeholder="Juan Dela Cruz"
@@ -119,16 +118,16 @@ export default function ApplyScreen() {
           error={errors.srCode}
         />
 
-        <View style={{ gap: 7 }}>
-          <Readout>Program</Readout>
+        <View style={{ gap: 6 }}>
+          <Label style={{ color: colors.text }}>Program</Label>
           <View style={styles.program}>
             <Text style={styles.programText}>BSIT</Text>
             <Body style={{ fontSize: 13 }}>BS Information Technology</Body>
           </View>
         </View>
 
-        <View style={{ gap: 7 }}>
-          <Readout>Year level</Readout>
+        <View style={{ gap: 6 }}>
+          <Label style={{ color: colors.text }}>Year level</Label>
           <View style={styles.segment}>
             {[1, 2, 3, 4].map((y) => {
               const on = y === yearLevel
@@ -140,7 +139,7 @@ export default function ApplyScreen() {
                   onPress={() => setYearLevel(y)}
                   style={[styles.segmentItem, on && styles.segmentOn]}
                 >
-                  <Text style={[styles.segmentText, on && { color: colors.ink }]}>
+                  <Text style={[styles.segmentText, on && { color: colors.text }]}>
                     {["1st", "2nd", "3rd", "4th"][y - 1]}
                   </Text>
                 </Pressable>
@@ -170,13 +169,13 @@ export default function ApplyScreen() {
           error={errors.contactNumber}
         />
 
-        {formError && <Body style={{ color: colors.rose }}>{formError}</Body>}
-        <NeonButton
+        {formError && <Body style={{ color: colors.red }}>{formError}</Body>}
+        <Button
           label={prev ? "Resubmit application" : "Submit application"}
           onPress={onSubmit}
           loading={loading}
         />
-      </HudPanel>
+      </Panel>
     </Screen>
   )
 }
@@ -188,22 +187,21 @@ const styles = StyleSheet.create({
     gap: 10,
     height: 50,
     paddingHorizontal: 14,
-    borderRadius: radius.sm + 2,
+    borderRadius: radius.md - 2,
     borderWidth: 1,
     borderColor: colors.line,
-    backgroundColor: "rgba(92, 225, 255, 0.05)",
+    backgroundColor: colors.sunken,
   },
-  programText: { fontFamily: fonts.monoBold, color: colors.cyan, fontSize: 15 },
+  programText: { fontFamily: fonts.semibold, color: colors.navy, fontSize: 15 },
   segment: {
     flexDirection: "row",
-    gap: 6,
-    padding: 4,
-    borderRadius: radius.sm + 4,
-    borderWidth: 1,
-    borderColor: colors.lineStrong,
-    backgroundColor: "rgba(6, 10, 24, 0.7)",
+    gap: 3,
+    padding: 3,
+    borderRadius: radius.md - 2,
+    backgroundColor: "#E9E9E5",
+    boxShadow: shadows.well,
   },
   segmentItem: { flex: 1, height: 40, borderRadius: radius.sm, alignItems: "center", justifyContent: "center" },
-  segmentOn: { backgroundColor: colors.cyan },
-  segmentText: { fontFamily: fonts.bold, fontSize: 15, color: colors.muted },
+  segmentOn: { backgroundColor: colors.surface, boxShadow: shadows.secondary },
+  segmentText: { fontFamily: fonts.medium, fontSize: 15, color: colors.muted },
 })

@@ -3,10 +3,10 @@ import { useState } from "react"
 import { StyleSheet, View } from "react-native"
 
 import { BrandHero } from "@/components/brand-hero"
-import { HudPanel } from "@/components/hud-panel"
-import { NeonButton } from "@/components/neon-button"
+import { Button } from "@/components/button"
+import { Panel } from "@/components/panel"
 import { Screen } from "@/components/screen"
-import { Body, Readout } from "@/components/text"
+import { Body, Heading } from "@/components/text"
 import { useFlags } from "@/lib/flags"
 import { useAppUpdate } from "@/lib/updates"
 import { colors } from "@/theme"
@@ -20,16 +20,16 @@ export default function MaintenanceScreen() {
   return (
     <Screen>
       <BrandHero subtitle="We're working on the app. It'll be back shortly." />
-      <HudPanel accent={colors.amber}>
+      <Panel tone="warning">
         <View style={styles.head}>
           <View style={styles.dot} />
-          <Readout style={{ color: colors.amber }}>Down for maintenance</Readout>
+          <Heading style={{ color: colors.amber }}>Down for maintenance</Heading>
         </View>
         <Body style={{ color: colors.text }}>{flags.app.message}</Body>
-      </HudPanel>
-      <NeonButton
+      </Panel>
+      <Button
         label="Check again"
-        variant="outline"
+        variant="secondary"
         loading={checking}
         onPress={async () => {
           setChecking(true)
@@ -38,7 +38,7 @@ export default function MaintenanceScreen() {
         }}
       />
       {release && status !== "current" && (
-        <NeonButton label={`Install update · build ${release.build}`} onPress={() => router.push("/update")} />
+        <Button label={`Install build ${release.build}`} onPress={() => router.push("/update")} />
       )}
     </Screen>
   )

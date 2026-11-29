@@ -2,18 +2,28 @@ import { useFocusEffect } from "expo-router"
 import { useCallback, useState } from "react"
 import { RefreshControl, StyleSheet, View } from "react-native"
 
-import { HudPanel } from "@/components/hud-panel"
+import { Button } from "@/components/button"
 import { GridIcon } from "@/components/icons"
+import { Group, Section } from "@/components/list"
 import { ApplyAction } from "@/components/members-only"
-import { NeonButton } from "@/components/neon-button"
+import { Panel } from "@/components/panel"
 import { Screen } from "@/components/screen"
 import { ScreenHeader } from "@/components/screen-header"
-import { ServiceCard } from "@/components/service-card"
-import { Body, Heading, Readout } from "@/components/text"
+import { ServiceRow } from "@/components/service-row"
+import { Body, Heading, Label } from "@/components/text"
 import { useFlags } from "@/lib/flags"
 import { timeAgo, useMembership } from "@/lib/membership"
-import { useServices } from "@/lib/services"
-import { colors, space } from "@/theme"
+import { useServices, type Service } from "@/lib/services"
+import { colors } from "@/theme"
+
+/** Perks live on the ID tab; everything else is grouped here by what it does. */
+function sections(services: Service[]) {
+  const rest = services.filter((s) => s.kind !== "perk")
+  return [
+    { title: "Request desks", items: rest.filter((s) => s.kind === "request") },
+    { title: "Resources", items: rest.filter((s) => s.kind !== "request") },
+  ].filter((g) => g.items.length > 0)
+}
 
 export default function ServicesScreen() {
   const { flags } = useFlags()
@@ -28,16 +38,16 @@ export default function ServicesScreen() {
     }, [on, refresh])
   )
 
-  const services = data?.services ?? []
-  const locked = services.filter((s) => s.locked).length
+  const groups = sections(data?.services ?? [])
+  const locked = groups.flatMap((g) => g.items).filter((s) => s.locked).length
 
   return (
     <Screen
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
-          tintColor={colors.cyan}
-          colors={[colors.cyan]}
+          tintColor={colors.navy}
+          colors={[colors.navy]}
           onRefresh={async () => {
             setRefreshing(true)
             await refresh()
@@ -46,58 +56,63 @@ export default function ServicesScreen() {
         />
       }
     >
-      <ScreenHeader kicker="Services" title="Member services" back={false} />
+      <ScreenHeader
+        title="Services"
+        subtitle="Request help from the council and open shared resources."
+        back={false}
+      />
 
       {!on ? (
-        <HudPanel accent={colors.amber}>
-          <Readout style={{ color: colors.amber }}>Paused by the council</Readout>
+        <Panel tone="warning">
+          <Heading style={{ color: colors.amber }}>Paused by the council</Heading>
           <Body style={{ color: colors.text }}>{flags.services.message}</Body>
-        </HudPanel>
+        </Panel>
       ) : loading ? (
-        <HudPanel>
-          <Readout>Loading services…</Readout>
-        </HudPanel>
+        <Panel>
+          <Label>Loading services…</Label>
+        </Panel>
       ) : error && !data ? (
-        <HudPanel accent={colors.rose}>
+        <Panel tone="danger">
           <Heading>Can&apos;t load services</Heading>
-          <Body>{error}</Body>
-          <NeonButton label="Try again" variant="outline" onPress={refresh} />
-        </HudPanel>
-      ) : services.length === 0 ? (
+          <Body style={{ color: colors.text }}>{error}</Body>
+          <Button label="Try again" variant="secondary" onPress={refresh} />
+        </Panel>
+      ) : groups.length === 0 ? (
         <View style={styles.empty}>
           <GridIcon size={28} color={colors.faint} />
           <Body style={{ textAlign: "center" }}>
-            No services yet. Perks, links and request desks from the CICS Student Council
-            show up here.
+            No services yet. Request desks and resources from the CICS Student Council show up here.
           </Body>
         </View>
       ) : (
         <>
-          {savedAt && (
-            <Readout style={{ color: colors.amber }}>Saved {timeAgo(savedAt)}</Readout>
-          )}
+          {savedAt && <Label style={{ color: colors.amber }}>Saved {timeAgo(savedAt)}</Label>}
           {locked > 0 && membership?.status !== "approved" && (
-            <HudPanel accent={colors.violet}>
-              <Readout style={{ color: colors.violet }}>
-                {locked} locked · members only
-              </Readout>
-              <Body style={{ fontSize: 14 }}>
+            <Panel tone="brand">
+              <Heading>
+                {locked === 1 ? "1 service is" : `${locked} services are`} for members
+              </Heading>
+              <Body style={{ color: colors.text, fontSize: 14.5 }}>
                 {membership?.status === "pending"
-                  ? "These unlock as soon as the council approves your membership."
-                  : "Become a CICS member to unlock every service below."}
+                  ? "They unlock as soon as the council approves your membership."
+                  : "Become a CICS member to unlock the ones marked Members only."}
               </Body>
               {membership?.status !== "pending" && (
                 <ApplyAction
                   label={membership?.status === "rejected" ? "Fix and resubmit" : "Start application"}
                 />
               )}
-            </HudPanel>
+            </Panel>
           )}
-          <View style={{ gap: space.md }}>
-            {services.map((s) => (
-              <ServiceCard key={s.id} service={s} />
-            ))}
-          </View>
+          {groups.map((g) => (
+            <Section key={g.title} title={g.title}>
+              <Group>
+                {g.items.map((s) => (
+                  <ServiceRow key={s.id} service={s} />
+                ))}
+              </Group>
+            </Section>
+          ))}
         </>
       )}
     </Screen>

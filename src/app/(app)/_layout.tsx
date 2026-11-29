@@ -11,7 +11,7 @@ export default function AppLayout() {
         <Stack
           screenOptions={{
             headerShown: false,
-            contentStyle: { backgroundColor: colors.room },
+            contentStyle: { backgroundColor: colors.canvas },
             animation: "slide_from_right",
           }}
         >

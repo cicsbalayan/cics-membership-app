@@ -2,17 +2,25 @@ import * as Haptics from "expo-haptics"
 import { useState } from "react"
 import { StyleSheet, TextInput, View } from "react-native"
 
-import { HudPanel } from "@/components/hud-panel"
-import { NeonButton } from "@/components/neon-button"
-import { Body, Readout } from "@/components/text"
+import { Button } from "@/components/button"
+import { Group, Section, Tag } from "@/components/list"
+import { Panel } from "@/components/panel"
+import { Body, Heading, Label } from "@/components/text"
 import { timeAgo } from "@/lib/membership"
 import { requestStatusLabels, type ServiceRequest } from "@/lib/services"
-import { colors, fonts, radius } from "@/theme"
+import { colors, fonts, radius, shadows } from "@/theme"
 
 const MAX = 1000
 
 /** Write a request to the council. Their reply arrives in the inbox. */
-export function RequestForm({ onSend }: { onSend: (message: string) => Promise<unknown> }) {
+export function RequestForm({
+  intro,
+  onSend,
+}: {
+  /** The council's instructions for this desk. */
+  intro?: string
+  onSend: (message: string) => Promise<unknown>
+}) {
   const [message, setMessage] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
@@ -37,8 +45,9 @@ export function RequestForm({ onSend }: { onSend: (message: string) => Promise<u
   }
 
   return (
-    <HudPanel>
-      <Readout style={focused ? { color: colors.cyan } : undefined}>Your request</Readout>
+    <Panel>
+      <Heading>Send a request</Heading>
+      {!!intro && <Body style={{ fontSize: 14.5, lineHeight: 21 }}>{intro}</Body>}
       <TextInput
         value={message}
         onChangeText={(t) => {
@@ -49,85 +58,82 @@ export function RequestForm({ onSend }: { onSend: (message: string) => Promise<u
         onBlur={() => setFocused(false)}
         multiline
         maxLength={MAX}
+        accessibilityLabel="Your request"
         placeholder="What do you need? Include dates, quantities or anything the council should know."
         placeholderTextColor={colors.faint}
-        selectionColor={colors.cyan}
+        selectionColor={colors.navy}
         textAlignVertical="top"
-        style={[styles.input, focused && styles.focused, !!error && { borderColor: colors.rose }]}
+        style={[styles.input, focused && styles.focused, !!error && { borderColor: colors.red }]}
       />
       {error ? (
-        <Body style={{ color: colors.rose, fontSize: 13 }}>{error}</Body>
+        <Body style={{ color: colors.red, fontSize: 13 }}>{error}</Body>
       ) : sent ? (
-        <Body style={{ color: colors.mint, fontSize: 13 }}>
+        <Body style={{ color: colors.green, fontSize: 13 }}>
           Sent. The council&apos;s reply will show up in your inbox.
         </Body>
       ) : (
-        <Body style={{ fontSize: 12 }}>
+        <Label style={{ fontSize: 12, alignSelf: "flex-end" }}>
           {message.length}/{MAX}
-        </Body>
+        </Label>
       )}
-      <NeonButton label="Send request" onPress={send} loading={sending} />
-    </HudPanel>
+      <Button label="Send request" onPress={send} loading={sending} />
+    </Panel>
   )
 }
 
-const tone: Record<ServiceRequest["status"], string> = {
-  open: colors.cyan,
-  done: colors.mint,
-  declined: colors.rose,
+const tone: Record<ServiceRequest["status"], "navy" | "green" | "amber"> = {
+  open: "navy",
+  done: "green",
+  declined: "amber",
 }
 
 export function RequestHistory({ requests }: { requests: ServiceRequest[] }) {
   if (requests.length === 0) return null
   return (
-    <View style={{ gap: 10 }}>
-      <Readout>Your requests</Readout>
-      {requests.map((r) => (
-        <View key={r.id} style={styles.item}>
-          <View style={styles.itemHead}>
-            <View style={[styles.status, { borderColor: tone[r.status] + "66" }]}>
-              <Readout style={{ color: tone[r.status], fontSize: 9.5, letterSpacing: 1.2 }}>
-                {requestStatusLabels[r.status]}
-              </Readout>
+    <Section title="Your requests">
+      <Group inset={16}>
+        {requests.map((r) => (
+          <View key={r.id} style={styles.item}>
+            <View style={styles.itemHead}>
+              <Tag label={requestStatusLabels[r.status]} tone={tone[r.status]} />
+              <Label style={{ fontSize: 12 }}>{timeAgo(r.createdAt)}</Label>
             </View>
-            <Readout style={{ fontSize: 10, letterSpacing: 1 }}>{timeAgo(r.createdAt)}</Readout>
+            <Body style={{ color: colors.text, fontSize: 15 }}>{r.message}</Body>
+            {r.reply && (
+              <View style={styles.reply}>
+                <Label style={{ color: colors.text }}>Council reply</Label>
+                <Body style={{ fontSize: 14.5 }}>{r.reply}</Body>
+              </View>
+            )}
           </View>
-          <Body style={{ color: colors.text, fontSize: 14 }}>{r.message}</Body>
-          {r.reply && (
-            <View style={styles.reply}>
-              <Readout style={{ fontSize: 10, color: tone[r.status] }}>Council reply</Readout>
-              <Body style={{ fontSize: 14 }}>{r.reply}</Body>
-            </View>
-          )}
-        </View>
-      ))}
-    </View>
+        ))}
+      </Group>
+    </Section>
   )
 }
 
 const styles = StyleSheet.create({
   input: {
     minHeight: 120,
-    borderRadius: radius.sm + 2,
+    borderRadius: radius.md - 2,
     borderWidth: 1,
     borderColor: colors.lineStrong,
-    backgroundColor: "rgba(6, 10, 24, 0.7)",
+    backgroundColor: colors.surface,
+    boxShadow: shadows.well,
     padding: 14,
     color: colors.text,
-    fontFamily: fonts.medium,
+    fontFamily: fonts.regular,
     fontSize: 15,
     lineHeight: 21,
   },
-  focused: { borderColor: colors.cyan, backgroundColor: "rgba(92, 225, 255, 0.05)" },
-  item: {
-    gap: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.panel,
-    padding: 14,
-  },
+  focused: { borderColor: colors.navy, boxShadow: shadows.focus },
+  item: { gap: 8, padding: 16 },
   itemHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  status: { borderWidth: 1, borderRadius: 5, paddingHorizontal: 6, paddingVertical: 2 },
-  reply: { gap: 4, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8 },
+  reply: {
+    gap: 3,
+    borderLeftWidth: 2,
+    borderLeftColor: colors.lineStrong,
+    paddingLeft: 12,
+    marginTop: 2,
+  },
 })

@@ -3,19 +3,20 @@ import { router, useFocusEffect } from "expo-router"
 import { useCallback, useState } from "react"
 import { Pressable, RefreshControl, StyleSheet, Text, View } from "react-native"
 
-import { CheckIcon, DownloadIcon } from "@/components/icons"
-import { HudPanel } from "@/components/hud-panel"
+import { Button } from "@/components/button"
+import { CheckIcon, DownloadIcon, GridIcon, IdIcon } from "@/components/icons"
+import { Group, Row, Section } from "@/components/list"
 import { MemberCard } from "@/components/member-card"
 import { ApplyAction } from "@/components/members-only"
-import { NeonButton } from "@/components/neon-button"
+import { Panel } from "@/components/panel"
 import { Screen } from "@/components/screen"
 import { StatusPill } from "@/components/status-pill"
-import { Body, Heading, Readout, Title } from "@/components/text"
+import { Body, Heading, Label, Title } from "@/components/text"
 import { authClient } from "@/lib/auth-client"
-import { formatDate, timeAgo, useMembership, type Membership } from "@/lib/membership"
+import { formatDate, timeAgo, useMembership, yearLevelLabel, type Membership } from "@/lib/membership"
 import { kindLabels, useNotifications } from "@/lib/notifications"
 import { formatSize, useAppUpdate } from "@/lib/updates"
-import { colors, fonts, glow, space } from "@/theme"
+import { colors, fonts, space } from "@/theme"
 
 export default function HomeScreen() {
   const { data: session } = authClient.useSession()
@@ -33,14 +34,20 @@ export default function HomeScreen() {
   )
 
   const firstName = session?.user.name.split(" ")[0] ?? "there"
+  const line =
+    membership?.status === "approved"
+      ? `Your membership is active for AY ${membership.academicYear.replace("-", "–")}.`
+      : membership?.status === "pending"
+        ? "Your application is with the council."
+        : "Welcome to the CICS Student Council."
 
   return (
     <Screen
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
-          tintColor={colors.cyan}
-          colors={[colors.cyan]}
+          tintColor={colors.navy}
+          colors={[colors.navy]}
           onRefresh={async () => {
             setRefreshing(true)
             await Promise.all([refresh(), notifications.refresh()])
@@ -49,35 +56,33 @@ export default function HomeScreen() {
         />
       }
     >
-      <View style={styles.topBar}>
-        <View style={styles.brand}>
-          <Image source={require("@/assets/images/icon.png")} style={styles.brandIcon} />
-          <Readout style={{ color: colors.text }}>CICS · Membership</Readout>
-        </View>
+      <View style={styles.brand}>
+        <Image source={require("@/assets/images/icon.png")} style={styles.brandIcon} />
+        <Label style={{ color: colors.text }}>CICS Membership</Label>
       </View>
 
-      <View style={{ gap: 6 }}>
-        <Readout style={{ color: colors.cyan }}>Member console</Readout>
+      <View style={{ gap: 4 }}>
         <Title>Hi, {firstName}</Title>
+        <Body>{line}</Body>
         {savedAt && (
-          <Readout style={{ color: colors.amber, fontSize: 10 }}>
-            Saved {timeAgo(savedAt)} · refreshes when you&apos;re back online
-          </Readout>
+          <Label style={{ color: colors.amber }}>
+            Saved {timeAgo(savedAt)}. It refreshes when you&apos;re back online.
+          </Label>
         )}
       </View>
 
       <UpdateBanner />
 
       {loading ? (
-        <HudPanel>
-          <Readout>Loading your membership…</Readout>
-        </HudPanel>
+        <Panel>
+          <Label>Loading your membership…</Label>
+        </Panel>
       ) : error && !membership ? (
-        <HudPanel accent={colors.rose}>
+        <Panel tone="danger">
           <Heading>Can&apos;t load your membership</Heading>
-          <Body>{error}</Body>
-          <NeonButton label="Try again" variant="outline" onPress={refresh} />
-        </HudPanel>
+          <Body style={{ color: colors.text }}>{error}</Body>
+          <Button label="Try again" variant="secondary" onPress={refresh} />
+        </Panel>
       ) : !membership ? (
         <NotMember />
       ) : membership.status === "pending" ? (
@@ -102,14 +107,14 @@ function UpdateBanner() {
     <Pressable
       accessibilityRole="button"
       onPress={() => router.push("/update")}
-      style={styles.update}
+      style={({ pressed }) => [styles.update, pressed && { opacity: 0.85 }]}
     >
-      <DownloadIcon color={colors.mint} />
+      <DownloadIcon color={colors.green} />
       <View style={{ flex: 1 }}>
         <Text style={styles.updateTitle}>Update available</Text>
-        <Body style={{ fontSize: 13, lineHeight: 18 }}>
+        <Body style={{ fontSize: 13.5, lineHeight: 18, color: colors.text }}>
           Build {release.build}
-          {size ? ` · ${size}` : ""} · tap to {status === "downloading" ? "see progress" : "install"}
+          {size ? `, ${size}` : ""}. Tap to {status === "downloading" ? "see progress" : "install"}.
         </Body>
       </View>
     </Pressable>
@@ -122,23 +127,27 @@ function LatestNotice() {
   const latest = items[0]
   if (!latest) return null
   return (
-    <Pressable accessibilityRole="button" onPress={() => router.push("/notifications")}>
-      <HudPanel accent={latest.read ? colors.violet : colors.cyan}>
-        <View style={styles.noticeHead}>
-          <Readout style={{ color: latest.read ? colors.muted : colors.cyan }}>
-            Latest from the council
-          </Readout>
-          <Readout style={{ fontSize: 10, letterSpacing: 1 }}>{timeAgo(latest.createdAt)}</Readout>
-        </View>
-        <Heading style={{ fontSize: 17, lineHeight: 23 }}>{latest.title}</Heading>
-        <Body style={{ fontSize: 14 }} numberOfLines={2}>
-          {latest.body}
-        </Body>
-        <Readout style={{ fontSize: 10, color: colors.cyan }}>
-          {kindLabels[latest.kind]} · open inbox
-        </Readout>
-      </HudPanel>
-    </Pressable>
+    <Section title="Latest from the council" aside={<Label>{timeAgo(latest.createdAt)}</Label>}>
+      <Group inset={16}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint="Opens your inbox"
+          onPress={() => router.push("/notifications")}
+          style={({ pressed }) => [styles.notice, pressed && { backgroundColor: colors.sunken }]}
+        >
+          <View style={styles.noticeHead}>
+            {!latest.read && <View style={styles.unread} />}
+            <Label style={{ color: latest.read ? colors.muted : colors.navy }}>
+              {kindLabels[latest.kind]}
+            </Label>
+          </View>
+          <Heading>{latest.title}</Heading>
+          <Body style={{ fontSize: 14.5, lineHeight: 21 }} numberOfLines={2}>
+            {latest.body}
+          </Body>
+        </Pressable>
+      </Group>
+    </Section>
   )
 }
 
@@ -150,31 +159,27 @@ function NotMember() {
   ] as const
   return (
     <>
-      <HudPanel>
-        <Readout>Membership status</Readout>
-        <Heading style={{ fontSize: 24, lineHeight: 30 }}>
-          You&apos;re not a member yet
-        </Heading>
-        <Body>
-          Membership is open to every CICS student. Apply in a minute with your
-          school details.
-        </Body>
+      <Panel>
+        <Heading style={{ fontSize: 21, lineHeight: 27 }}>You&apos;re not a member yet</Heading>
+        <Body>Membership is open to every CICS student. Apply in a minute with your school details.</Body>
         <ApplyAction />
-      </HudPanel>
-      <HudPanel accent={colors.violet}>
-        <Readout>How it works</Readout>
-        {steps.map(([title, body], i) => (
-          <View key={title} style={styles.step}>
-            <View style={styles.stepNo}>
-              <Readout style={{ color: colors.cyan, letterSpacing: 0 }}>0{i + 1}</Readout>
-            </View>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Heading style={{ fontSize: 16, lineHeight: 22 }}>{title}</Heading>
-              <Body style={{ fontSize: 14 }}>{body}</Body>
-            </View>
-          </View>
-        ))}
-      </HudPanel>
+      </Panel>
+      <Section title="How membership works">
+        <Group>
+          {steps.map(([title, body], i) => (
+            <Row
+              key={title}
+              leading={
+                <View style={styles.stepNo}>
+                  <Text style={styles.stepNoText}>{i + 1}</Text>
+                </View>
+              }
+              title={title}
+              subtitle={body}
+            />
+          ))}
+        </Group>
+      </Section>
     </>
   )
 }
@@ -186,73 +191,77 @@ function Pending({ membership }: { membership: Membership }) {
     { label: "Digital ID", done: false },
   ]
   return (
-    <HudPanel accent={colors.amber}>
+    <Panel>
       <StatusPill status="pending" />
-      <Heading style={{ fontSize: 24, lineHeight: 30 }}>Application under review</Heading>
+      <Heading style={{ fontSize: 21, lineHeight: 27 }}>Waiting for the council</Heading>
       <Body>
-        Submitted {formatDate(membership.submittedAt)}. You&apos;ll see your digital ID
-        here as soon as the council approves it. Pull down to refresh.
+        Submitted {formatDate(membership.submittedAt)}. Your digital ID appears here as soon as the
+        council approves it. Pull down to refresh.
       </Body>
       <View style={styles.track}>
         {track.map((t, i) => (
           <View key={t.label} style={styles.trackItem}>
-            <View
-              style={[
-                styles.node,
-                t.done && styles.nodeDone,
-                t.active && [styles.nodeActive, glow(colors.amber, 10)],
-              ]}
-            >
-              {t.done && <CheckIcon size={12} />}
-            </View>
-            <Readout style={[{ fontSize: 10, textAlign: "center" }, (t.done || t.active) && { color: colors.text }]}>
-              {t.label}
-            </Readout>
             {i < track.length - 1 && <View style={[styles.link, t.done && styles.linkDone]} />}
+            <View style={[styles.node, t.done && styles.nodeDone, t.active && styles.nodeActive]}>
+              {t.done && <CheckIcon size={12} color={colors.onNavy} />}
+            </View>
+            <Label
+              style={[{ fontSize: 12, textAlign: "center" }, (t.done || t.active) && { color: colors.text }]}
+            >
+              {t.label}
+            </Label>
           </View>
         ))}
       </View>
       <Summary membership={membership} />
-    </HudPanel>
+    </Panel>
   )
 }
 
 function Rejected({ membership }: { membership: Membership }) {
   return (
-    <HudPanel accent={colors.rose}>
+    <Panel>
       <StatusPill status="rejected" />
-      <Heading style={{ fontSize: 24, lineHeight: 30 }}>Your application needs changes</Heading>
+      <Heading style={{ fontSize: 21, lineHeight: 27 }}>Your application needs changes</Heading>
       {membership.reviewNote && (
-        <View style={styles.note}>
-          <Readout style={{ color: colors.rose }}>Note from the council</Readout>
+        <Panel tone="danger" style={styles.note}>
+          <Label style={{ color: colors.red }}>Note from the council</Label>
           <Body style={{ color: colors.text }}>{membership.reviewNote}</Body>
-        </View>
+        </Panel>
       )}
       <ApplyAction label="Fix and resubmit" />
-    </HudPanel>
+    </Panel>
   )
 }
 
 function Approved({ membership }: { membership: Membership }) {
   return (
     <>
-      <Pressable onPress={() => router.push("/card")} accessibilityRole="button">
+      <Pressable
+        onPress={() => router.push("/card")}
+        accessibilityRole="button"
+        accessibilityHint="Opens your digital ID"
+        style={({ pressed }) => pressed && { transform: [{ scale: 0.99 }] }}
+      >
         <MemberCard membership={membership} compact />
       </Pressable>
-      <NeonButton label="Open digital ID" onPress={() => router.push("/card")} />
-      <NeonButton
-        label="Browse member services"
-        variant="outline"
-        onPress={() => router.push("/services")}
-      />
-      <HudPanel accent={colors.mint}>
-        <StatusPill status="approved" />
-        <Body>
-          Welcome to CICS. Approved {membership.reviewedAt ? formatDate(membership.reviewedAt) : ""} for
-          AY {membership.academicYear}. Show your digital ID&apos;s QR code when the council asks
-          for proof of membership.
-        </Body>
-      </HudPanel>
+      <View style={styles.actions}>
+        <View style={{ flex: 1 }}>
+          <Button
+            label="Show ID"
+            icon={<IdIcon size={18} color={colors.onNavy} />}
+            onPress={() => router.push("/card")}
+          />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Button
+            label="Services"
+            variant="secondary"
+            icon={<GridIcon size={18} color={colors.navy} />}
+            onPress={() => router.push("/services")}
+          />
+        </View>
+      </View>
     </>
   )
 }
@@ -261,14 +270,14 @@ function Summary({ membership }: { membership: Membership }) {
   const rows = [
     ["Name", membership.fullName],
     ["SR code", membership.srCode],
-    ["Year · Section", `${membership.yearLevel} · ${membership.section}`],
+    ["Year and section", `${yearLevelLabel(membership.yearLevel)}, ${membership.section}`],
   ]
   return (
     <View style={styles.summary}>
       {rows.map(([k, v]) => (
         <View key={k} style={styles.summaryRow}>
-          <Readout style={{ fontSize: 10 }}>{k}</Readout>
-          <Body style={{ color: colors.text, fontSize: 14 }}>{v}</Body>
+          <Label>{k}</Label>
+          <Body style={{ color: colors.text, fontSize: 14.5 }}>{v}</Body>
         </View>
       ))}
     </View>
@@ -276,32 +285,33 @@ function Summary({ membership }: { membership: Membership }) {
 }
 
 const styles = StyleSheet.create({
-  topBar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   brand: { flexDirection: "row", alignItems: "center", gap: 10 },
+  brandIcon: { width: 28, height: 28, borderRadius: 7 },
   update: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    borderRadius: 12,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: "rgba(62, 240, 166, 0.45)",
-    backgroundColor: "rgba(62, 240, 166, 0.08)",
+    borderColor: "#C7E5D8",
+    backgroundColor: colors.greenTint,
     padding: 14,
   },
-  updateTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: 15 },
-  noticeHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  brandIcon: { width: 30, height: 30, borderRadius: 8 },
-  step: { flexDirection: "row", gap: space.md, alignItems: "flex-start" },
+  updateTitle: { color: colors.green, fontFamily: fonts.semibold, fontSize: 15 },
+  notice: { padding: 16, gap: 6 },
+  noticeHead: { flexDirection: "row", alignItems: "center", gap: 6 },
+  unread: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.navy },
+  actions: { flexDirection: "row", gap: space.md - 2 },
   stepNo: {
-    width: 34,
-    height: 34,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.lineStrong,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.navyTint,
     alignItems: "center",
     justifyContent: "center",
   },
-  track: { flexDirection: "row", marginTop: 4 },
+  stepNoText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.navy },
+  track: { flexDirection: "row", marginTop: 6 },
   trackItem: { flex: 1, alignItems: "center", gap: 8 },
   node: {
     width: 22,
@@ -309,30 +319,27 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     borderWidth: 2,
     borderColor: colors.lineStrong,
-    backgroundColor: colors.room,
+    backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
-    zIndex: 1,
   },
-  nodeDone: { backgroundColor: colors.mint, borderColor: colors.mint },
-  nodeActive: { borderColor: colors.amber, backgroundColor: "rgba(255, 204, 102, 0.2)" },
+  nodeDone: { backgroundColor: colors.green, borderColor: colors.green },
+  nodeActive: { borderColor: colors.amber, backgroundColor: colors.amberTint },
   link: {
     position: "absolute",
     top: 10,
-    left: "60%",
-    right: "-40%",
+    left: "50%",
+    right: "-50%",
     height: 2,
     backgroundColor: colors.lineStrong,
   },
-  linkDone: { backgroundColor: colors.mint },
-  note: {
-    gap: 6,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "rgba(255, 95, 122, 0.35)",
-    backgroundColor: "rgba(255, 95, 122, 0.08)",
-    padding: 12,
+  linkDone: { backgroundColor: colors.green },
+  note: { padding: 12, gap: 4, borderRadius: 10 },
+  summary: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.lineStrong,
+    paddingTop: 12,
+    gap: 8,
   },
-  summary: { borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 10, gap: 8 },
   summaryRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
 })

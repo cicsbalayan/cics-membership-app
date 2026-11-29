@@ -3,17 +3,27 @@ import * as WebBrowser from "expo-web-browser"
 import { useCallback } from "react"
 import { StyleSheet, View } from "react-native"
 
-import { HudPanel } from "@/components/hud-panel"
+import { Button } from "@/components/button"
+import { LinkList } from "@/components/link-list"
+import { IconTile } from "@/components/list"
 import { MembersOnly } from "@/components/members-only"
-import { NeonButton } from "@/components/neon-button"
+import { Panel } from "@/components/panel"
+import { PriceList } from "@/components/price-list"
 import { Screen } from "@/components/screen"
 import { ScreenHeader } from "@/components/screen-header"
 import { RequestForm, RequestHistory } from "@/components/service-requests"
 import { ServiceIcon } from "@/components/service-icon"
-import { Body, Heading, Readout } from "@/components/text"
+import { Body, Heading, Label } from "@/components/text"
 import { useFlags } from "@/lib/flags"
 import { useService } from "@/lib/services"
 import { colors } from "@/theme"
+
+const kindLabels: Record<string, string> = {
+  perk: "Member perk",
+  info: "Resource",
+  link: "Link",
+  request: "Request desk",
+}
 
 export default function ServiceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -29,10 +39,10 @@ export default function ServiceScreen() {
   if (!flags.services.enabled) {
     return (
       <Screen>
-        <ScreenHeader kicker="Service" title="Paused" />
-        <HudPanel accent={colors.amber}>
+        <ScreenHeader title="Services are paused" />
+        <Panel tone="warning">
           <Body style={{ color: colors.text }}>{flags.services.message}</Body>
-        </HudPanel>
+        </Panel>
       </Screen>
     )
   }
@@ -40,12 +50,12 @@ export default function ServiceScreen() {
   if (!data) {
     return (
       <Screen>
-        <ScreenHeader kicker="Service" title={loading ? "Loading…" : "Not available"} />
+        <ScreenHeader title={loading ? "Loading…" : "Not available"} />
         {!loading && (
-          <HudPanel accent={colors.rose}>
-            <Body>{error ?? "This service isn't available."}</Body>
-            <NeonButton label="Try again" variant="outline" onPress={refresh} />
-          </HudPanel>
+          <Panel tone="danger">
+            <Body style={{ color: colors.text }}>{error ?? "This service isn't available."}</Body>
+            <Button label="Try again" variant="secondary" onPress={refresh} />
+          </Panel>
         )}
       </Screen>
     )
@@ -53,53 +63,76 @@ export default function ServiceScreen() {
 
   const { service, requests } = data
   const paused = service.status === "paused"
+  const perk = service.kind === "perk"
+  const prices = service.pricing ? (
+    <PriceList
+      pricing={service.pricing}
+      locked={service.locked}
+      membersOnly={service.audience === "members"}
+    />
+  ) : null
 
   return (
     <Screen>
-      <ScreenHeader kicker="Service" title={service.title} />
+      <ScreenHeader title={service.title} />
       <View style={styles.lead}>
-        <View style={styles.icon}>
-          <ServiceIcon name={service.icon} size={26} />
+        <IconTile tone={perk ? "gold" : "navy"}>
+          <ServiceIcon name={service.icon} size={20} color={perk ? colors.goldInk : colors.navy} />
+        </IconTile>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Label>{kindLabels[service.kind] ?? "Service"}</Label>
+          <Body style={{ color: colors.text }}>{service.summary}</Body>
         </View>
-        <Body style={{ flex: 1, color: colors.text }}>{service.summary}</Body>
       </View>
 
       {service.locked ? (
-        <MembersOnly feature={service.title} />
+        <>
+          {prices}
+          {!!service.linkCount && (
+            <Label>
+              {service.linkCount} {service.linkCount === 1 ? "link" : "links"} inside, for members
+            </Label>
+          )}
+          <MembersOnly feature={service.title} />
+        </>
       ) : (
         <>
           {paused && (
-            <HudPanel accent={colors.amber}>
-              <Readout style={{ color: colors.amber }}>Paused</Readout>
-              <Body style={{ fontSize: 14 }}>
+            <Panel tone="warning">
+              <Heading style={{ color: colors.amber }}>Paused for now</Heading>
+              <Body style={{ color: colors.text, fontSize: 14.5 }}>
                 The council switched this service off for now. Check back later.
               </Body>
-            </HudPanel>
+            </Panel>
           )}
 
-          {!!service.details && (
-            <HudPanel accent={colors.violet}>
-              <Readout>Details</Readout>
-              <Body style={{ color: colors.text }}>{service.details}</Body>
-            </HudPanel>
+          {/* A request desk's instructions sit inside its form instead. */}
+          {!!service.details && !(service.kind === "request" && !paused) && (
+            <Panel>
+              <Body style={{ color: colors.text, lineHeight: 23 }}>{service.details}</Body>
+            </Panel>
           )}
+
+          {prices}
+
+          {!!service.links?.length && <LinkList links={service.links} />}
 
           {service.kind === "link" && service.url && (
-            <NeonButton
-              label="Open"
+            <Button
+              label="Open link"
               onPress={() => WebBrowser.openBrowserAsync(service.url!).catch(() => undefined)}
             />
           )}
 
           {service.kind === "request" && (
             <>
-              {!paused && <RequestForm onSend={sendRequest} />}
+              {!paused && <RequestForm intro={service.details ?? undefined} onSend={sendRequest} />}
               <RequestHistory requests={requests} />
             </>
           )}
 
-          {service.kind === "info" && !service.details && (
-            <Heading style={{ fontSize: 16 }}>Ask a council officer for details.</Heading>
+          {(service.kind === "info" || perk) && !service.details && !prices && !service.linkCount && (
+            <Body>Ask a council officer for details.</Body>
           )}
         </>
       )}
@@ -108,15 +141,5 @@ export default function ServiceScreen() {
 }
 
 const styles = StyleSheet.create({
-  lead: { flexDirection: "row", alignItems: "center", gap: 14 },
-  icon: {
-    width: 52,
-    height: 52,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "rgba(92, 225, 255, 0.4)",
-    backgroundColor: "rgba(92, 225, 255, 0.08)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  lead: { flexDirection: "row", alignItems: "flex-start", gap: 14 },
 })

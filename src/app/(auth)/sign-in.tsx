@@ -4,8 +4,8 @@ import { StyleSheet, Text } from "react-native"
 
 import { BrandHero } from "@/components/brand-hero"
 import { Field } from "@/components/field"
-import { HudPanel } from "@/components/hud-panel"
-import { NeonButton } from "@/components/neon-button"
+import { Button } from "@/components/button"
+import { Panel } from "@/components/panel"
 import { Screen } from "@/components/screen"
 import { Body } from "@/components/text"
 import { authClient } from "@/lib/auth-client"
@@ -37,7 +37,7 @@ export default function SignInScreen() {
   return (
     <Screen>
       <BrandHero subtitle="Your CICS membership and digital member ID, in your pocket." />
-      <HudPanel>
+      <Panel>
         <Field
           label="School email"
           placeholder={`23-12345@${SCHOOL_EMAIL_DOMAIN}`}
@@ -61,8 +61,8 @@ export default function SignInScreen() {
           onSubmitEditing={signIn}
         />
         {error && <Body style={styles.error}>{error}</Body>}
-        <NeonButton label="Sign in" onPress={signIn} loading={loading} />
-      </HudPanel>
+        <Button label="Sign in" onPress={signIn} loading={loading} />
+      </Panel>
       <Body style={styles.switch}>
         New to the app?{" "}
         <Link href="/sign-up" style={styles.link}>
@@ -74,7 +74,7 @@ export default function SignInScreen() {
 }
 
 const styles = StyleSheet.create({
-  error: { color: colors.rose, fontSize: 14 },
+  error: { color: colors.red, fontSize: 14 },
   switch: { textAlign: "center" },
-  link: { color: colors.cyan, fontFamily: fonts.semibold },
+  link: { color: colors.navy, fontFamily: fonts.semibold },
 })

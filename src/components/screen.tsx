@@ -9,7 +9,6 @@ import {
 } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 
-import { GridBackdrop } from "@/components/grid-backdrop"
 import { OfflineBanner } from "@/components/offline-banner"
 import { colors, space } from "@/theme"
 
@@ -24,7 +23,6 @@ export function Screen({
 }) {
   return (
     <View style={styles.root}>
-      <GridBackdrop />
       <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
         <KeyboardAvoidingView
           style={styles.safe}
@@ -53,12 +51,12 @@ export function Screen({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.room },
+  root: { flex: 1, backgroundColor: colors.canvas },
   safe: { flex: 1 },
   content: {
-    paddingHorizontal: space.lg + 4,
+    paddingHorizontal: space.lg + 2,
     paddingTop: space.md,
     paddingBottom: space.xxl * 2,
-    gap: space.lg,
+    gap: space.xl - 4,
   },
 })

@@ -2,24 +2,28 @@ import { Text as RNText, type TextProps } from "react-native"
 
 import { colors, fonts } from "@/theme"
 
-/** Big wide display title. */
+/** Screen title. */
 export function Title({ style, ...props }: TextProps) {
   return (
     <RNText
       {...props}
       style={[
-        { fontFamily: fonts.black, fontSize: 30, lineHeight: 34, color: colors.text, letterSpacing: -0.3 },
+        { fontFamily: fonts.semibold, fontSize: 28, lineHeight: 34, color: colors.text, letterSpacing: -0.5 },
         style,
       ]}
     />
   )
 }
 
+/** Section and card titles. */
 export function Heading({ style, ...props }: TextProps) {
   return (
     <RNText
       {...props}
-      style={[{ fontFamily: fonts.bold, fontSize: 20, lineHeight: 26, color: colors.text }, style]}
+      style={[
+        { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 23, color: colors.text, letterSpacing: -0.1 },
+        style,
+      ]}
     />
   )
 }
@@ -33,30 +37,22 @@ export function Body({ style, ...props }: TextProps) {
   )
 }
 
-/** HUD readout label: small, tracked, uppercase. */
-export function Readout({ style, ...props }: TextProps) {
+/** Small label: field names, section names, metadata. */
+export function Label({ style, ...props }: TextProps) {
   return (
     <RNText
       {...props}
-      style={[
-        {
-          fontFamily: fonts.semibold,
-          fontSize: 11,
-          letterSpacing: 1.8,
-          textTransform: "uppercase",
-          color: colors.muted,
-        },
-        style,
-      ]}
+      style={[{ fontFamily: fonts.medium, fontSize: 13, lineHeight: 18, color: colors.muted }, style]}
     />
   )
 }
 
+/** Codes and numbers that are read character by character, like member numbers. */
 export function Mono({ style, ...props }: TextProps) {
   return (
     <RNText
       {...props}
-      style={[{ fontFamily: fonts.mono, fontSize: 14, color: colors.text }, style]}
+      style={[{ fontFamily: fonts.mono, fontSize: 14, color: colors.text, letterSpacing: 0.2 }, style]}
     />
   )
 }

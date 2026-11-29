@@ -4,7 +4,7 @@ import type { ComponentType } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 
 import { BellIcon, GridIcon, HomeIcon, IdIcon, UserIcon } from "@/components/icons"
-import { colors, fonts, glow } from "@/theme"
+import { colors, fonts, shadows } from "@/theme"
 
 const icons: Record<string, ComponentType<{ size?: number; color?: string }>> = {
   index: HomeIcon,
@@ -14,7 +14,7 @@ const icons: Record<string, ComponentType<{ size?: number; color?: string }>> = 
   profile: UserIcon,
 }
 
-/** The app's bottom navigation, drawn as a HUD strip. The digital ID sits in the middle. */
+/** The app's bottom navigation. The digital ID sits in the middle as a raised navy key. */
 export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]} role="tablist">
@@ -25,7 +25,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
         const Icon = icons[route.name] ?? GridIcon
         const badge = options.tabBarBadge
         const center = route.name === "card"
-        const tint = focused ? colors.cyan : colors.faint
+        const tint = focused ? colors.navy : colors.faint
 
         function onPress() {
           const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true })
@@ -48,22 +48,25 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
             onLongPress={() => emitter.emit({ type: "tabLongPress", target: route.key })}
             style={styles.item}
           >
-            <View style={[styles.indicator, focused && [styles.indicatorOn, glow(colors.cyan, 8)]]} />
             <View
               style={[
                 styles.iconWrap,
-                center && styles.centerWrap,
-                center && focused && [styles.centerOn, glow(colors.cyan, 12)],
+                !center && focused && styles.iconOn,
+                center && styles.centerKey,
+                center && { boxShadow: focused ? shadows.primaryPressed : shadows.primary },
               ]}
             >
-              <Icon size={center ? 24 : 22} color={center && focused ? colors.ink : tint} />
+              <Icon size={center ? 24 : 22} color={center ? (focused ? colors.goldHi : colors.onNavy) : tint} />
               {badge !== undefined && (
                 <View style={styles.badge}>
                   <Text style={styles.badgeText}>{badge}</Text>
                 </View>
               )}
             </View>
-            <Text style={[styles.label, { color: focused ? colors.text : colors.faint }]} numberOfLines={1}>
+            <Text
+              style={[styles.label, { color: focused ? colors.text : colors.faint }, focused && styles.labelOn]}
+              numberOfLines={1}
+            >
               {label}
             </Text>
           </Pressable>
@@ -76,38 +79,45 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
 const styles = StyleSheet.create({
   bar: {
     flexDirection: "row",
-    backgroundColor: "rgba(9, 14, 36, 0.97)",
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
+    backgroundColor: colors.surface,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.lineStrong,
+    boxShadow: shadows.bar,
     paddingHorizontal: 6,
+    paddingTop: 8,
   },
-  item: { flex: 1, alignItems: "center", gap: 4, paddingTop: 0 },
-  indicator: { width: 26, height: 2, borderRadius: 1, marginBottom: 6 },
-  indicatorOn: { backgroundColor: colors.cyan },
-  iconWrap: { height: 30, minWidth: 30, alignItems: "center", justifyContent: "center" },
-  centerWrap: {
-    width: 46,
-    height: 30,
-    borderRadius: 10,
+  item: { flex: 1, alignItems: "center", gap: 3 },
+  iconWrap: {
+    height: 32,
+    width: 48,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  iconOn: { backgroundColor: colors.navyTint },
+  centerKey: {
+    width: 52,
+    height: 32,
+    borderRadius: 11,
     borderWidth: 1,
-    borderColor: colors.lineStrong,
-    backgroundColor: "rgba(92, 225, 255, 0.06)",
+    borderColor: colors.navyLo,
+    backgroundColor: colors.navy,
   },
-  centerOn: { backgroundColor: colors.cyan, borderColor: colors.cyan },
-  label: { fontFamily: fonts.semibold, fontSize: 10.5, letterSpacing: 0.6 },
+  label: { fontFamily: fonts.medium, fontSize: 11.5, lineHeight: 15 },
+  labelOn: { fontFamily: fonts.semibold },
   badge: {
     position: "absolute",
-    top: -3,
-    right: -8,
-    minWidth: 17,
-    height: 17,
+    top: -2,
+    right: 4,
+    minWidth: 18,
+    height: 18,
     borderRadius: 9,
     paddingHorizontal: 4,
-    backgroundColor: colors.rose,
+    backgroundColor: colors.red,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,
-    borderColor: colors.room,
+    borderColor: colors.surface,
   },
-  badgeText: { color: "#fff", fontFamily: fonts.bold, fontSize: 9.5, lineHeight: 11 },
+  badgeText: { color: "#fff", fontFamily: fonts.bold, fontSize: 10, lineHeight: 12 },
 })

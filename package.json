@@ -4,8 +4,8 @@
   "main": "index.ts",
   "dependencies": {
     "@better-auth/expo": "1.7.29",
-    "@expo-google-fonts/geist-mono": "^0.4.3",
-    "@expo-google-fonts/saira": "^0.4.2",
+    "@expo-google-fonts/ibm-plex-mono": "^0.4.2",
+    "@expo-google-fonts/ibm-plex-sans": "^0.4.1",
     "better-auth": "1.7.29",
     "expo": "~58.1.0",
     "expo-background-task": "~58.0.13",

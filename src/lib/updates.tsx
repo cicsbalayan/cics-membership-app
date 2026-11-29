@@ -63,15 +63,20 @@ export function isNewer(release: Release | null): release is Release {
   return !!release && UPDATES_ENABLED && release.build > BUILD_NUMBER
 }
 
-const downloads = new Directory(Paths.cache, "updates")
+let downloadsDir: Directory | null = null
+
+/** Created on first use: building it when the module loads throws on web. */
+function downloads() {
+  return (downloadsDir ??= new Directory(Paths.cache, "updates"))
+}
 
 function apkFor(build: number) {
-  return new File(downloads, `cics-membership-${build}.apk`)
+  return new File(downloads(), `cics-membership-${build}.apk`)
 }
 
 /** Downloads the APK (or reuses a finished download) and checks its size. */
 async function downloadApk(release: Release, onProgress: (fraction: number) => void) {
-  if (!downloads.exists) downloads.create({ intermediates: true, idempotent: true })
+  if (!downloads().exists) downloads().create({ intermediates: true, idempotent: true })
   const target = apkFor(release.build)
   if (target.exists && release.size > 0 && target.size === release.size) return target
   if (target.exists) target.delete()
@@ -102,8 +107,8 @@ async function openInstaller(apk: File) {
 /** Deletes APKs for this build or older; they were installed already. */
 function cleanUpDownloads() {
   try {
-    if (!downloads.exists) return
-    for (const entry of downloads.list()) {
+    if (!downloads().exists) return
+    for (const entry of downloads().list()) {
       const build = Number(/-(\d+)\.apk$/.exec(entry.name)?.[1])
       if (entry instanceof File && build <= BUILD_NUMBER) entry.delete()
     }

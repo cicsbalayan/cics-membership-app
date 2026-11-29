@@ -10,7 +10,21 @@ import { readCache, writeCache } from "@/lib/cache"
  * leaves out their details and link (`locked`) unless the student is an
  * active member.
  */
-export type ServiceKind = "info" | "link" | "request"
+/** Perks are claimed with the digital ID and live on the ID tab; the rest are on Services. */
+export type ServiceKind = "perk" | "info" | "link" | "request"
+
+/**
+ * A price list in centavos, e.g. printing at ₱3 a page with ₱1 off. The
+ * discount is for whoever may use the service, so on a members-only one a
+ * locked student sees the member price they'd get by joining.
+ */
+export type ServicePricing = {
+  unit: string
+  rates: { label: string; price: number; discount: number }[]
+}
+
+/** One entry in a service's list of links, e.g. a capstone and its Drive folder. */
+export type ServiceLink = { title: string; note: string; url: string }
 
 export type Service = {
   id: string
@@ -24,6 +38,11 @@ export type Service = {
   locked: boolean
   details: string | null
   url: string | null
+  /** Missing from lists saved by older versions of the app. */
+  pricing?: ServicePricing | null
+  /** Only sent to students allowed to use a live service; `linkCount` is always sent. */
+  links?: ServiceLink[] | null
+  linkCount?: number
 }
 
 export type ServiceRequest = {
@@ -108,6 +127,21 @@ export function useService(id: string) {
   )
 
   return { data, loading, error, refresh, sendRequest }
+}
+
+/** Centavos as pesos: "₱3" or "₱2.50". */
+export function peso(centavos: number) {
+  const value = centavos / 100
+  return `₱${Number.isInteger(value) ? value : value.toFixed(2)}`
+}
+
+/** Short pitch for cards, e.g. "₱1 off / page", or null when nothing is discounted. */
+export function discountLabel(pricing: ServicePricing | null | undefined) {
+  const discounts = pricing?.rates.map((r) => r.discount) ?? []
+  const best = Math.max(0, ...discounts)
+  if (!pricing || best === 0) return null
+  const same = discounts.every((d) => d === best)
+  return `${same ? "" : "Up to "}${peso(best)} off / ${pricing.unit}`
 }
 
 export const requestStatusLabels: Record<ServiceRequest["status"], string> = {

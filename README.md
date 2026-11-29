@@ -38,9 +38,9 @@ src/app/(app)/      signed-in only: apply, service/[id], and (tabs)/
 src/app/(app)/(tabs)/  bottom navigation: home, services, digital ID, inbox, profile
 src/app/maintenance.tsx  shown instead of the app while the council switches it off
 src/app/update.tsx  app update screen (signed in or out)
-src/components/     HUD panels, neon buttons, the member card
+src/components/     panels, buttons, grouped lists, the member card
 src/lib/            API client, auth, membership, inbox, updates, offline cache
-src/theme/          colors and fonts shared with the admin console
+src/theme/          colors, fonts and shadows
 plugins/            config plugins (CI sets the Android versionCode)
 android/  ios/      native projects, generated from app.json
 ```
@@ -55,9 +55,25 @@ last copy on the phone. When the server refuses a request because a switch
 is off (503 with a `flag`), the app follows it straight away
 (`src/lib/flags.tsx`).
 
+**Look.** A light, high-contrast theme (`src/theme/index.ts`): white
+surfaces on a paper-grey canvas, IBM Plex Sans, CICS navy for actions and the
+ID card, brass gold for perks. Depth comes from layered `boxShadow`s rather
+than glows, and there is no full-screen backdrop, so screens stay cheap to
+draw. Perks (services of type Perk) are listed on the ID tab under the card,
+since they're claimed by showing it.
+
+To review screens without a phone, run the web build against a stub API:
+`EXPO_PUBLIC_API_URL=http://localhost:<port> npx expo start --web`. Web is
+only for previews; `src/lib/secure-store.web.ts` keeps the session in memory
+there.
+
 **Members only.** The Services tab lists every service, but members-only ones
 come back from the server locked, without their details or link, until the
 student's membership is approved. The digital ID tab works the same way.
+A service can carry a list of links (e.g. each capstone's Drive folder) and
+a price list with a discount (e.g. ₱1 off every printed page), which the
+service screen shows with a cost calculator. Locked students see the member
+price and how many links there are, but not the links themselves.
 
 **Online-first.** Every screen asks the admin platform for fresh data. The
 last good copy of the membership and the inbox is saved on the phone

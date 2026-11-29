@@ -10,7 +10,7 @@ import { colors } from "@/theme"
 export function ServiceIcon({
   name,
   size = 22,
-  color = colors.cyan,
+  color = colors.navy,
 }: {
   name: string
   size?: number

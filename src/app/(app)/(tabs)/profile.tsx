@@ -2,12 +2,13 @@ import { router } from "expo-router"
 import { useState } from "react"
 import { StyleSheet, View } from "react-native"
 
-import { HudPanel } from "@/components/hud-panel"
-import { NeonButton } from "@/components/neon-button"
+import { Button } from "@/components/button"
+import { DownloadIcon, UserIcon } from "@/components/icons"
+import { Group, IconTile, Row, Section } from "@/components/list"
 import { Screen } from "@/components/screen"
 import { ScreenHeader } from "@/components/screen-header"
 import { StatusPill } from "@/components/status-pill"
-import { Body, Heading, Mono, Readout } from "@/components/text"
+import { Body, Label, Mono } from "@/components/text"
 import { authClient } from "@/lib/auth-client"
 import { clearCache } from "@/lib/cache"
 import { API_URL, BUILD_NUMBER } from "@/lib/config"
@@ -24,30 +25,57 @@ export default function ProfileScreen() {
 
   return (
     <Screen>
-      <ScreenHeader kicker="Account" title="Profile" back={false} />
-      <HudPanel>
-        <Readout>Signed in as</Readout>
-        <Heading>{session?.user.name}</Heading>
-        <Mono style={{ color: colors.muted, fontSize: 13 }}>{session?.user.email}</Mono>
-        <View style={styles.row}>
-          <Readout>Membership</Readout>
-          {membership ? <StatusPill status={membership.status} /> : <Body>Not applied</Body>}
-        </View>
-        {membership?.memberNo && (
-          <View style={styles.row}>
-            <Readout>Member no.</Readout>
-            <Mono style={{ color: colors.cyan }}>{membership.memberNo}</Mono>
+      <ScreenHeader title="Profile" back={false} />
+
+      <Group>
+        <Row
+          leading={
+            <IconTile>
+              <UserIcon size={20} color={colors.navy} />
+            </IconTile>
+          }
+          title={session?.user.name ?? ""}
+          subtitle={session?.user.email}
+        />
+      </Group>
+
+      <Section title="Membership">
+        <Group inset={16}>
+          <View style={styles.line}>
+            <Body style={{ color: colors.text }}>Status</Body>
+            {membership ? <StatusPill status={membership.status} /> : <Body>Not applied</Body>}
           </View>
-        )}
-      </HudPanel>
+          {membership?.memberNo && (
+            <View style={styles.line}>
+              <Body style={{ color: colors.text }}>Member no.</Body>
+              <Mono style={{ color: colors.navy }}>{membership.memberNo}</Mono>
+            </View>
+          )}
+          {membership && (
+            <View style={styles.line}>
+              <Body style={{ color: colors.text }}>SR code</Body>
+              <Mono>{membership.srCode}</Mono>
+            </View>
+          )}
+        </Group>
+      </Section>
 
-      <NeonButton
-        label={release ? `Update available · build ${release.build}` : "Check for updates"}
-        variant="outline"
-        onPress={() => router.push("/update")}
-      />
+      <Section title="App">
+        <Group>
+          <Row
+            leading={
+              <IconTile tone={release ? "gold" : "neutral"}>
+                <DownloadIcon size={20} color={release ? colors.goldInk : colors.muted} />
+              </IconTile>
+            }
+            title={release ? "Update available" : "Check for updates"}
+            subtitle={release ? `Build ${release.build} is ready to install` : `You're on build ${BUILD_NUMBER || "dev"}`}
+            onPress={() => router.push("/update")}
+          />
+        </Group>
+      </Section>
 
-      <NeonButton
+      <Button
         label="Sign out"
         variant="danger"
         loading={signingOut}
@@ -61,23 +89,22 @@ export default function ProfileScreen() {
         }}
       />
 
-      <View style={{ gap: 4, alignItems: "center", marginTop: 12 }}>
-        <Readout style={{ fontSize: 10 }}>
-          v{APP_VERSION} · build {BUILD_NUMBER || "dev"} · CICS Student Council
-        </Readout>
-        <Mono style={{ fontSize: 11, color: colors.faint }}>{API_URL.replace(/^https?:\/\//, "")}</Mono>
+      <View style={{ gap: 2, alignItems: "center" }}>
+        <Label style={{ fontSize: 12 }}>
+          Version {APP_VERSION}, build {BUILD_NUMBER || "dev"}
+        </Label>
+        <Label style={{ fontSize: 12, color: colors.faint }}>{API_URL.replace(/^https?:\/\//, "")}</Label>
       </View>
     </Screen>
   )
 }
 
 const styles = StyleSheet.create({
-  row: {
+  line: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-    paddingTop: 12,
+    paddingHorizontal: 16,
+    minHeight: 52,
   },
 })

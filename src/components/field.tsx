@@ -1,8 +1,8 @@
 import { useState } from "react"
 import { StyleSheet, TextInput, View, type TextInputProps } from "react-native"
 
-import { Body, Readout } from "@/components/text"
-import { colors, fonts, radius } from "@/theme"
+import { Body, Label } from "@/components/text"
+import { colors, fonts, radius, shadows } from "@/theme"
 
 export function Field({
   label,
@@ -19,10 +19,10 @@ export function Field({
   const [focused, setFocused] = useState(false)
   return (
     <View style={styles.wrap}>
-      <Readout style={focused && { color: colors.cyan }}>{label}</Readout>
+      <Label style={{ color: colors.text }}>{label}</Label>
       <TextInput
         placeholderTextColor={colors.faint}
-        selectionColor={colors.cyan}
+        selectionColor={colors.navy}
         {...input}
         onFocus={(e) => {
           setFocused(true)
@@ -49,23 +49,21 @@ export function Field({
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 7 },
+  wrap: { gap: 6 },
   input: {
     height: 50,
-    borderRadius: radius.sm + 2,
+    borderRadius: radius.md - 2,
     borderWidth: 1,
     borderColor: colors.lineStrong,
-    backgroundColor: "rgba(6, 10, 24, 0.7)",
+    backgroundColor: colors.surface,
+    boxShadow: shadows.well,
     paddingHorizontal: 14,
     color: colors.text,
     fontFamily: fonts.medium,
     fontSize: 16,
   },
-  focused: {
-    borderColor: colors.cyan,
-    backgroundColor: "rgba(92, 225, 255, 0.05)",
-  },
-  invalid: { borderColor: colors.rose },
+  focused: { borderColor: colors.navy, boxShadow: shadows.focus },
+  invalid: { borderColor: colors.red },
   hint: { fontSize: 13, lineHeight: 18 },
-  error: { fontSize: 13, lineHeight: 18, color: colors.rose },
+  error: { fontSize: 13, lineHeight: 18, color: colors.red },
 })

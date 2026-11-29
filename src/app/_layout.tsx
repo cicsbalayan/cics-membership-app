@@ -1,20 +1,17 @@
-import {
-  GeistMono_500Medium,
-  GeistMono_600SemiBold,
-} from "@expo-google-fonts/geist-mono"
-import {
-  Saira_400Regular,
-  Saira_500Medium,
-  Saira_600SemiBold,
-  Saira_700Bold,
-  Saira_800ExtraBold,
-  useFonts,
-} from "@expo-google-fonts/saira"
+// One import per weight: the packages' main entry bundles every weight and italic.
+import { IBMPlexMono_500Medium } from "@expo-google-fonts/ibm-plex-mono/500Medium"
+import { IBMPlexMono_600SemiBold } from "@expo-google-fonts/ibm-plex-mono/600SemiBold"
+import { IBMPlexSans_400Regular } from "@expo-google-fonts/ibm-plex-sans/400Regular"
+import { IBMPlexSans_500Medium } from "@expo-google-fonts/ibm-plex-sans/500Medium"
+import { IBMPlexSans_600SemiBold } from "@expo-google-fonts/ibm-plex-sans/600SemiBold"
+import { IBMPlexSans_700Bold } from "@expo-google-fonts/ibm-plex-sans/700Bold"
+import { useFonts } from "expo-font"
 import * as Notifications from "expo-notifications"
-import { DarkTheme, Stack, ThemeProvider, router, type Href } from "expo-router"
+import { DefaultTheme, Stack, ThemeProvider, router, type Href } from "expo-router"
 import * as SplashScreen from "expo-splash-screen"
 import { StatusBar } from "expo-status-bar"
 import { useEffect } from "react"
+import { Platform } from "react-native"
 
 import { authClient } from "@/lib/auth-client"
 import { FlagsProvider, useFlags } from "@/lib/flags"
@@ -36,7 +33,8 @@ Notifications.setNotificationHandler({
 /** Tapping a notification opens the screen in its data.url. */
 function useNotificationTaps(ready: boolean) {
   useEffect(() => {
-    if (!ready) return
+    // Notification taps only exist on phones; web previews skip them.
+    if (!ready || Platform.OS === "web") return
     function open(notification: Notifications.Notification) {
       const url = notification.request.content.data?.url
       if (typeof url === "string") router.push(url as Href)
@@ -54,12 +52,12 @@ function useNotificationTaps(ready: boolean) {
 }
 
 const navTheme = {
-  ...DarkTheme,
+  ...DefaultTheme,
   colors: {
-    ...DarkTheme.colors,
-    primary: colors.cyan,
-    background: colors.room,
-    card: colors.room,
+    ...DefaultTheme.colors,
+    primary: colors.navy,
+    background: colors.canvas,
+    card: colors.surface,
     text: colors.text,
     border: colors.line,
   },
@@ -70,7 +68,7 @@ export default function RootLayout() {
     <FlagsProvider>
       <UpdateProvider>
         <ThemeProvider value={navTheme}>
-          <StatusBar style="light" />
+          <StatusBar style="dark" />
           <RootStack />
         </ThemeProvider>
       </UpdateProvider>
@@ -80,13 +78,12 @@ export default function RootLayout() {
 
 function RootStack() {
   const [fontsLoaded] = useFonts({
-    Saira_400Regular,
-    Saira_500Medium,
-    Saira_600SemiBold,
-    Saira_700Bold,
-    Saira_800ExtraBold,
-    GeistMono_500Medium,
-    GeistMono_600SemiBold,
+    IBMPlexSans_400Regular,
+    IBMPlexSans_500Medium,
+    IBMPlexSans_600SemiBold,
+    IBMPlexSans_700Bold,
+    IBMPlexMono_500Medium,
+    IBMPlexMono_600SemiBold,
   })
   const { data: session, isPending } = authClient.useSession()
   const { flags, ready: flagsReady } = useFlags()
@@ -105,7 +102,7 @@ function RootStack() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: colors.room },
+        contentStyle: { backgroundColor: colors.canvas },
         animation: "fade",
       }}
     >

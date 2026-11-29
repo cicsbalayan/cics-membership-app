@@ -3,16 +3,17 @@ import * as Linking from "expo-linking"
 import { useCallback, useEffect, useState } from "react"
 import { Pressable, RefreshControl, StyleSheet, View } from "react-native"
 
+import { Button } from "@/components/button"
 import { BellIcon } from "@/components/icons"
-import { HudPanel } from "@/components/hud-panel"
-import { NeonButton } from "@/components/neon-button"
+import { Group, Tag } from "@/components/list"
+import { Panel } from "@/components/panel"
 import { Screen } from "@/components/screen"
 import { ScreenHeader } from "@/components/screen-header"
-import { Body, Heading, Readout } from "@/components/text"
+import { Body, Heading, Label } from "@/components/text"
 import type { InboxItem } from "@/lib/inbox"
 import { timeAgo } from "@/lib/membership"
 import { kindLabels, useNotifications } from "@/lib/notifications"
-import { colors, fonts, space } from "@/theme"
+import { colors, fonts } from "@/theme"
 
 export default function NotificationsScreen() {
   const {
@@ -53,8 +54,8 @@ export default function NotificationsScreen() {
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
-          tintColor={colors.cyan}
-          colors={[colors.cyan]}
+          tintColor={colors.navy}
+          colors={[colors.navy]}
           onRefresh={async () => {
             setRefreshing(true)
             await refresh()
@@ -63,69 +64,60 @@ export default function NotificationsScreen() {
         />
       }
     >
-      <ScreenHeader kicker="Inbox" title="Notifications" back={false} />
+      <ScreenHeader title="Inbox" back={false} />
 
       {permitted === false && (
-        <HudPanel accent={colors.amber}>
-          <Heading style={{ fontSize: 17, lineHeight: 22 }}>Phone notifications are off</Heading>
-          <Body style={{ fontSize: 14 }}>
+        <Panel tone="warning">
+          <Heading>Phone notifications are off</Heading>
+          <Body style={{ color: colors.text, fontSize: 14.5 }}>
             Turn them on to hear about announcements without opening the app.
           </Body>
-          <NeonButton
+          <Button
             label="Turn on notifications"
-            variant="outline"
+            variant="secondary"
             onPress={async () => {
               await requestPermission()
               // Android and iOS only ask once; after that it's in Settings.
               Linking.openSettings()
             }}
           />
-        </HudPanel>
+        </Panel>
       )}
 
-      {savedAt && (
-        <Readout style={{ color: colors.amber }}>Saved {timeAgo(savedAt)}</Readout>
-      )}
+      {savedAt && <Label style={{ color: colors.amber }}>Saved {timeAgo(savedAt)}</Label>}
 
       {loading ? (
-        <HudPanel>
-          <Readout>Loading notifications…</Readout>
-        </HudPanel>
+        <Panel>
+          <Label>Loading notifications…</Label>
+        </Panel>
       ) : error && items.length === 0 ? (
-        <HudPanel accent={colors.rose}>
+        <Panel tone="danger">
           <Heading>Can&apos;t load notifications</Heading>
-          <Body>{error}</Body>
-          <NeonButton label="Try again" variant="outline" onPress={refresh} />
-        </HudPanel>
+          <Body style={{ color: colors.text }}>{error}</Body>
+          <Button label="Try again" variant="secondary" onPress={refresh} />
+        </Panel>
       ) : items.length === 0 ? (
         <View style={styles.empty}>
           <BellIcon size={28} color={colors.faint} />
           <Body style={{ textAlign: "center" }}>
-            No notifications yet. Announcements and updates from the CICS Student
-            Council show up here.
+            No notifications yet. Announcements and replies from the CICS Student Council show up
+            here.
           </Body>
         </View>
       ) : (
-        <View style={{ gap: space.md }}>
+        <Group inset={16}>
           {items.map((item) => (
-            <NotificationCard key={item.id} item={item} isNew={!item.read || justRead.has(item.id)} />
+            <Message key={item.id} item={item} isNew={!item.read || justRead.has(item.id)} />
           ))}
-        </View>
+        </Group>
       )}
     </Screen>
   )
 }
 
-const kindColor: Record<InboxItem["kind"], string> = {
-  announcement: colors.cyan,
-  update: colors.amber,
-  membership: colors.mint,
-}
-
-function NotificationCard({ item, isNew }: { item: InboxItem; isNew: boolean }) {
+function Message({ item, isNew }: { item: InboxItem; isNew: boolean }) {
   const [expanded, setExpanded] = useState(false)
   const long = item.body.length > 220 || item.body.split("\n").length > 4
-  const tone = kindColor[item.kind]
 
   return (
     <Pressable
@@ -133,59 +125,35 @@ function NotificationCard({ item, isNew }: { item: InboxItem; isNew: boolean }) 
       accessibilityHint={long ? (expanded ? "Shows less" : "Shows the full message") : undefined}
       disabled={!long}
       onPress={() => setExpanded((v) => !v)}
-      style={[styles.card, isNew && styles.cardNew]}
+      style={({ pressed }) => [styles.message, pressed && { backgroundColor: colors.sunken }]}
     >
-      <View style={styles.tags}>
-        <Tag label={kindLabels[item.kind]} color={tone} />
-        {item.personal && <Tag label="Personal" color={colors.violet} />}
-        <View style={{ flex: 1 }} />
+      <View style={styles.meta}>
         {isNew && <View style={styles.dot} accessibilityLabel="New" />}
-        <Readout style={{ fontSize: 10, letterSpacing: 1 }}>{timeAgo(item.createdAt)}</Readout>
+        <Label style={{ color: isNew ? colors.navy : colors.muted, flex: 1 }}>
+          {kindLabels[item.kind]}
+        </Label>
+        <Label style={{ fontSize: 12 }}>{timeAgo(item.createdAt)}</Label>
       </View>
-      <Heading style={{ fontSize: 17, lineHeight: 23 }}>{item.title}</Heading>
-      <Body style={{ fontSize: 14, lineHeight: 21 }} numberOfLines={expanded ? undefined : 4}>
+      <Heading style={!isNew && { fontFamily: fonts.medium }}>{item.title}</Heading>
+      <Body style={{ fontSize: 14.5, lineHeight: 21 }} numberOfLines={expanded ? undefined : 4}>
         {item.body}
       </Body>
-      {long && (
-        <Readout style={{ color: colors.cyan, fontSize: 10 }}>
-          {expanded ? "Show less" : "Read more"}
-        </Readout>
+      {(item.personal || long) && (
+        <View style={styles.foot}>
+          {item.personal && <Tag label="Just for you" tone="gold" />}
+          {long && (
+            <Label style={{ color: colors.navy }}>{expanded ? "Show less" : "Read more"}</Label>
+          )}
+        </View>
       )}
     </Pressable>
   )
 }
 
-function Tag({ label, color }: { label: string; color: string }) {
-  return (
-    <View style={[styles.tag, { borderColor: color + "66", backgroundColor: color + "14" }]}>
-      <Readout style={{ color, fontSize: 9.5, letterSpacing: 1.3, fontFamily: fonts.semibold }}>
-        {label}
-      </Readout>
-    </View>
-  )
-}
-
 const styles = StyleSheet.create({
-  card: {
-    gap: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.panel,
-    padding: 16,
-  },
-  cardNew: {
-    borderColor: "rgba(92, 225, 255, 0.45)",
-    backgroundColor: "rgba(20, 34, 72, 0.9)",
-  },
-  tags: { flexDirection: "row", alignItems: "center", gap: 6 },
-  tag: { borderWidth: 1, borderRadius: 5, paddingHorizontal: 6, paddingVertical: 2 },
-  dot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: colors.cyan,
-    marginRight: 2,
-  },
+  message: { padding: 16, gap: 5 },
+  meta: { flexDirection: "row", alignItems: "center", gap: 6 },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.navy },
+  foot: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 },
   empty: { alignItems: "center", gap: 12, paddingVertical: 48, paddingHorizontal: 24 },
 })

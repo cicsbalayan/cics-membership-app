@@ -12,7 +12,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         animation: "fade",
-        sceneStyle: { backgroundColor: colors.room },
+        sceneStyle: { backgroundColor: colors.canvas },
       }}
     >
       <Tabs.Screen name="index" options={{ title: "Home" }} />
