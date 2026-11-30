@@ -134,3 +134,17 @@ export function HelpIcon({ size = 20, color = colors.text }: IconProps) {
     </Svg>
   )
 }
+
+export function ReceiptIcon({ size = 20, color = colors.text }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-2.4-1.6-2.4 1.6L6 20.5v-17z"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      <Path d="M9.5 8.5h5M9.5 12h5M9.5 15.5h3" stroke={color} strokeWidth={2} strokeLinecap="round" />
+    </Svg>
+  )
+}

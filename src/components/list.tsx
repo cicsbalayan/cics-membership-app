@@ -44,11 +44,12 @@ export function Group({ children, inset = 70 }: { children: ReactNode; inset?: n
   )
 }
 
-export type TileTone = "navy" | "gold" | "neutral" | "locked"
+export type TileTone = "navy" | "gold" | "green" | "neutral" | "locked"
 
 const tileTones: Record<TileTone, { backgroundColor: string; borderColor: string }> = {
   navy: { backgroundColor: colors.navyTint, borderColor: "#DCE1F1" },
   gold: { backgroundColor: colors.goldTint, borderColor: "#F0E0B4" },
+  green: { backgroundColor: colors.greenTint, borderColor: "#C7E5D8" },
   neutral: { backgroundColor: colors.sunken, borderColor: colors.line },
   locked: { backgroundColor: colors.sunken, borderColor: colors.line },
 }

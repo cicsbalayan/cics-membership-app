@@ -3,7 +3,7 @@ import { useState } from "react"
 import { StyleSheet, View } from "react-native"
 
 import { Button } from "@/components/button"
-import { DownloadIcon, HelpIcon, UserIcon } from "@/components/icons"
+import { DownloadIcon, HelpIcon, ReceiptIcon, UserIcon } from "@/components/icons"
 import { Group, IconTile, Row, Section } from "@/components/list"
 import { Screen } from "@/components/screen"
 import { ScreenHeader } from "@/components/screen-header"
@@ -62,6 +62,20 @@ export default function ProfileScreen() {
             </View>
           )}
         </Group>
+        {membership && membership.status !== "rejected" && (
+          <Group>
+            <Row
+              leading={
+                <IconTile tone="green">
+                  <ReceiptIcon size={20} color={colors.green} />
+                </IconTile>
+              }
+              title="Payment history"
+              subtitle="Membership fees recorded in Project C.L.E.A.R"
+              onPress={() => router.push("/payments")}
+            />
+          </Group>
+        )}
       </Section>
 
       <Section title="Help">

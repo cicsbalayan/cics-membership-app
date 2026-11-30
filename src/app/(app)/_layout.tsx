@@ -20,6 +20,7 @@ export default function AppLayout() {
           <Stack.Screen name="apply" />
           <Stack.Screen name="service/[id]" />
           <Stack.Screen name="faqs" />
+          <Stack.Screen name="payments" />
         </Stack>
       </NotificationsProvider>
     </MembershipProvider>

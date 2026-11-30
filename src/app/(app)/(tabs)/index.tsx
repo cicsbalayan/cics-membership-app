@@ -4,7 +4,7 @@ import { useCallback, useState } from "react"
 import { Pressable, RefreshControl, StyleSheet, Text, View } from "react-native"
 
 import { Button } from "@/components/button"
-import { CheckIcon, DownloadIcon, GridIcon, IdIcon } from "@/components/icons"
+import { CheckIcon, DownloadIcon, GridIcon, IdIcon, ReceiptIcon } from "@/components/icons"
 import { Group, Row, Section } from "@/components/list"
 import { MemberCard } from "@/components/member-card"
 import { ApplyAction } from "@/components/members-only"
@@ -214,6 +214,12 @@ function Pending({ membership }: { membership: Membership }) {
         ))}
       </View>
       <Summary membership={membership} />
+      <Button
+        label="Check my payment"
+        variant="secondary"
+        icon={<ReceiptIcon size={18} color={colors.navy} />}
+        onPress={() => router.push("/payments")}
+      />
     </Panel>
   )
 }
