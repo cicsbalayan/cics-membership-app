@@ -43,7 +43,11 @@ export default function ProfileScreen() {
         <Group inset={16}>
           <View style={styles.line}>
             <Body style={{ color: colors.text }}>Status</Body>
-            {membership ? <StatusPill status={membership.status} /> : <Body>Not applied</Body>}
+            {membership ? (
+              <StatusPill status={membership.status} style={{ alignSelf: "center" }} />
+            ) : (
+              <Body>Not applied</Body>
+            )}
           </View>
           {membership?.memberNo && (
             <View style={styles.line}>
