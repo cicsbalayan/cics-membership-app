@@ -3,7 +3,7 @@ import { useState } from "react"
 import { StyleSheet, View } from "react-native"
 
 import { Button } from "@/components/button"
-import { DownloadIcon, UserIcon } from "@/components/icons"
+import { DownloadIcon, HelpIcon, UserIcon } from "@/components/icons"
 import { Group, IconTile, Row, Section } from "@/components/list"
 import { Screen } from "@/components/screen"
 import { ScreenHeader } from "@/components/screen-header"
@@ -61,6 +61,21 @@ export default function ProfileScreen() {
               <Mono>{membership.srCode}</Mono>
             </View>
           )}
+        </Group>
+      </Section>
+
+      <Section title="Help">
+        <Group>
+          <Row
+            leading={
+              <IconTile>
+                <HelpIcon size={20} color={colors.navy} />
+              </IconTile>
+            }
+            title="Help & FAQs"
+            subtitle="Answers to common questions from the council"
+            onPress={() => router.push("/faqs")}
+          />
         </Group>
       </Section>
 

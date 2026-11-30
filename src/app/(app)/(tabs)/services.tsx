@@ -20,8 +20,8 @@ import { colors } from "@/theme"
 function sections(services: Service[]) {
   const rest = services.filter((s) => s.kind !== "perk")
   return [
-    { title: "Request desks", items: rest.filter((s) => s.kind === "request") },
-    { title: "Resources", items: rest.filter((s) => s.kind !== "request") },
+    { title: "Request desks", items: rest.filter((s) => s.kind === "request" || s.kind === "print") },
+    { title: "Resources", items: rest.filter((s) => s.kind !== "request" && s.kind !== "print") },
   ].filter((g) => g.items.length > 0)
 }
 

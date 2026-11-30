@@ -9,6 +9,8 @@ import { IconTile } from "@/components/list"
 import { MembersOnly } from "@/components/members-only"
 import { Panel } from "@/components/panel"
 import { PriceList } from "@/components/price-list"
+import { PrintForm } from "@/components/print-form"
+import { PrintJobs } from "@/components/print-jobs"
 import { Screen } from "@/components/screen"
 import { ScreenHeader } from "@/components/screen-header"
 import { RequestForm, RequestHistory } from "@/components/service-requests"
@@ -23,12 +25,13 @@ const kindLabels: Record<string, string> = {
   info: "Resource",
   link: "Link",
   request: "Request desk",
+  print: "Print desk",
 }
 
 export default function ServiceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { flags } = useFlags()
-  const { data, loading, error, refresh, sendRequest } = useService(id)
+  const { data, loading, error, refresh, sendRequest, sendPrint } = useService(id)
 
   useFocusEffect(
     useCallback(() => {
@@ -64,7 +67,9 @@ export default function ServiceScreen() {
   const { service, requests } = data
   const paused = service.status === "paused"
   const perk = service.kind === "perk"
-  const prices = service.pricing ? (
+  const print = service.kind === "print"
+  // A print desk's form shows its own prices, with the member discount for members only.
+  const prices = service.pricing && !(print && !service.locked) ? (
     <PriceList
       pricing={service.pricing}
       locked={service.locked}
@@ -106,8 +111,8 @@ export default function ServiceScreen() {
             </Panel>
           )}
 
-          {/* A request desk's instructions sit inside its form instead. */}
-          {!!service.details && !(service.kind === "request" && !paused) && (
+          {/* A request or print desk's instructions sit inside its form instead. */}
+          {!!service.details && !((service.kind === "request" || print) && !paused) && (
             <Panel>
               <Body style={{ color: colors.text, lineHeight: 23 }}>{service.details}</Body>
             </Panel>
@@ -128,6 +133,22 @@ export default function ServiceScreen() {
             <>
               {!paused && <RequestForm intro={service.details ?? undefined} onSend={sendRequest} />}
               <RequestHistory requests={requests} />
+            </>
+          )}
+
+          {print && (
+            <>
+              {!paused && service.pricing ? (
+                <PrintForm
+                  pricing={service.pricing}
+                  member={data.member}
+                  intro={service.details ?? undefined}
+                  onSend={sendPrint}
+                />
+              ) : (
+                !paused && <Body>The council hasn&apos;t set prices for this desk yet.</Body>
+              )}
+              <PrintJobs jobs={data.printJobs ?? []} unit={service.pricing?.unit} />
             </>
           )}
 

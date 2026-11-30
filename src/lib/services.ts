@@ -3,6 +3,7 @@ import { useCallback, useState } from "react"
 import { ApiError, api } from "@/lib/api"
 import { authClient } from "@/lib/auth-client"
 import { readCache, writeCache } from "@/lib/cache"
+import type { PrintJob } from "@/lib/print"
 
 /**
  * Services the council runs in the app: perks (info), links and request
@@ -11,7 +12,7 @@ import { readCache, writeCache } from "@/lib/cache"
  * active member.
  */
 /** Perks are claimed with the digital ID and live on the ID tab; the rest are on Services. */
-export type ServiceKind = "perk" | "info" | "link" | "request"
+export type ServiceKind = "perk" | "info" | "link" | "request" | "print"
 
 /**
  * A price list in centavos, e.g. printing at ₱3 a page with ₱1 off. The
@@ -55,7 +56,15 @@ export type ServiceRequest = {
 }
 
 type ServiceList = { member: boolean; services: Service[] }
-export type ServiceDetail = { member: boolean; service: Service; requests: ServiceRequest[] }
+export type ServiceDetail = {
+  member: boolean
+  service: Service
+  requests: ServiceRequest[]
+  /** A print desk's jobs from this student; missing from older servers. */
+  printJobs?: PrintJob[]
+}
+
+export type PrintOrder = { fileId: string; option: string; copies: number; pageRange: string; note: string }
 
 const LIST_CACHE = "services"
 
@@ -126,7 +135,20 @@ export function useService(id: string) {
     [id]
   )
 
-  return { data, loading, error, refresh, sendRequest }
+  /** Sends an uploaded file to this print desk; the server prices it. */
+  const sendPrint = useCallback(
+    async (order: PrintOrder) => {
+      const { job } = await api<{ job: PrintJob }>(`/api/v1/services/${encodeURIComponent(id)}/print`, {
+        method: "POST",
+        body: JSON.stringify(order),
+      })
+      setData((prev) => (prev ? { ...prev, printJobs: [job, ...(prev.printJobs ?? [])] } : prev))
+      return job
+    },
+    [id]
+  )
+
+  return { data, loading, error, refresh, sendRequest, sendPrint }
 }
 
 /** Centavos as pesos: "₱3" or "₱2.50". */

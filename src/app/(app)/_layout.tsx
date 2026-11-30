@@ -19,6 +19,7 @@ export default function AppLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="apply" />
           <Stack.Screen name="service/[id]" />
+          <Stack.Screen name="faqs" />
         </Stack>
       </NotificationsProvider>
     </MembershipProvider>

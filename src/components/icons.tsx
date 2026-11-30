@@ -118,3 +118,19 @@ export function ChevronRight({ size = 18, color = colors.faint }: IconProps) {
     </Svg>
   )
 }
+
+export function HelpIcon({ size = 20, color = colors.text }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx={12} cy={12} r={9} stroke={color} strokeWidth={2} />
+      <Path
+        d="M9.6 9.3a2.5 2.5 0 014.8.9c0 1.7-2.4 2.2-2.4 3.6"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Circle cx={12} cy={17.2} r={1.1} fill={color} />
+    </Svg>
+  )
+}
