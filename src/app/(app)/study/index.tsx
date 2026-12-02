@@ -11,6 +11,7 @@ import { ScreenHeader } from "@/components/screen-header"
 import { AssignmentRow } from "@/components/study/assignment-row"
 import { GearIcon, PlugIcon, SparkIcon } from "@/components/study/icons"
 import { WaitingBanner } from "@/components/study/waiting-banner"
+import { withStudyFlag } from "@/components/study/study-gate"
 import { Body, Heading, Label } from "@/components/text"
 import { timeAgo } from "@/lib/membership"
 import { groupAssignments } from "@/lib/study/classroom"
@@ -19,7 +20,9 @@ import { colors, shadows } from "@/theme"
 
 const DONE_SHOWN = 5
 
-export default function StudyScreen() {
+export default withStudyFlag(StudyScreen)
+
+function StudyScreen() {
   const study = useStudy()
   const [showDone, setShowDone] = useState(false)
   const [error, setError] = useState<string | null>(null)

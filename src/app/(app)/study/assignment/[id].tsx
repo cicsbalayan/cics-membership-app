@@ -8,6 +8,7 @@ import { Panel } from "@/components/panel"
 import { Screen } from "@/components/screen"
 import { ScreenHeader } from "@/components/screen-header"
 import { SparkIcon } from "@/components/study/icons"
+import { withStudyFlag } from "@/components/study/study-gate"
 import { Body, Heading, Label } from "@/components/text"
 import { dueLabel, isDone, stateLabel } from "@/lib/study/classroom"
 import { useStudy } from "@/lib/study/store"
@@ -15,7 +16,9 @@ import { colors, fonts } from "@/theme"
 
 const KIND_LABEL = { drive: "Drive file", video: "YouTube", link: "Link", form: "Google Form" } as const
 
-export default function AssignmentScreen() {
+export default withStudyFlag(AssignmentScreen)
+
+function AssignmentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const study = useStudy()
   const a = study.classroom?.assignments.find((x) => x.id === id)

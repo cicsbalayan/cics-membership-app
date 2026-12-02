@@ -19,19 +19,20 @@ import { useOnReconnect } from "@/lib/network"
  * The server enforces them too; the app reads them so it can show the
  * council's message instead of a failed request.
  */
-export type FlagKey = "app" | "signUps" | "applications" | "services"
+export type FlagKey = "app" | "signUps" | "applications" | "services" | "study"
 
 export type FlagState = { enabled: boolean; message: string | null }
 
 export type Flags = Record<FlagKey, FlagState>
 
-const KEYS: FlagKey[] = ["app", "signUps", "applications", "services"]
+const KEYS: FlagKey[] = ["app", "signUps", "applications", "services", "study"]
 
 const fallbackMessages: Record<FlagKey, string> = {
   app: "The CICS Membership app is down for maintenance. Please check back soon.",
   signUps: "New accounts are closed for now. Please check back later.",
   applications: "Membership applications are closed for now.",
   services: "Services are paused for now. Please check back later.",
+  study: "The study helper is paused by the council for now. Please check back later.",
 }
 
 /** Unknown or missing switches count as on, so a bad response can't lock students out. */

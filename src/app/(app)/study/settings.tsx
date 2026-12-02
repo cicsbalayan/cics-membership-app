@@ -5,11 +5,14 @@ import { Screen } from "@/components/screen"
 import { ScreenHeader } from "@/components/screen-header"
 import { AiSetup } from "@/components/study/ai-setup"
 import { AppsSetup } from "@/components/study/apps-setup"
+import { withStudyFlag } from "@/components/study/study-gate"
 import { Body, Heading, Label } from "@/components/text"
 import { useStudy } from "@/lib/study/store"
 import { colors } from "@/theme"
 
-export default function StudySettingsScreen() {
+export default withStudyFlag(StudySettingsScreen)
+
+function StudySettingsScreen() {
   const { prefs, setPrefs } = useStudy()
   return (
     <Screen>

@@ -18,6 +18,7 @@ import { Panel } from "@/components/panel"
 import { ActivityList, Bubble, PendingCard, Suggestions } from "@/components/study/chat-parts"
 import { SendIcon, StopIcon } from "@/components/study/icons"
 import { WaitingBanner } from "@/components/study/waiting-banner"
+import { withStudyFlag } from "@/components/study/study-gate"
 import { Body, Heading, Label } from "@/components/text"
 import { useStudyChat } from "@/lib/study/chat"
 import { provider } from "@/lib/study/providers"
@@ -26,7 +27,9 @@ import { colors, fonts, radius, shadows, space } from "@/theme"
 
 const ANSWER = "Answer this assignment for me. Read any attached files you can open first."
 
-export default function StudyChatScreen() {
+export default withStudyFlag(StudyChatScreen)
+
+function StudyChatScreen() {
   const params = useLocalSearchParams<{ assignment?: string; ask?: string }>()
   const study = useStudy()
   const focus = study.classroom?.assignments.find((a) => a.id === params.assignment) ?? null
