@@ -11,6 +11,7 @@ import { ApplyAction } from "@/components/members-only"
 import { Panel } from "@/components/panel"
 import { Screen } from "@/components/screen"
 import { StatusPill } from "@/components/status-pill"
+import { StudyCard } from "@/components/study/study-card"
 import { Body, Heading, Label, Title } from "@/components/text"
 import { authClient } from "@/lib/auth-client"
 import { formatDate, timeAgo, useMembership, yearLevelLabel, type Membership } from "@/lib/membership"
@@ -92,6 +93,8 @@ export default function HomeScreen() {
       ) : (
         <Approved membership={membership} />
       )}
+
+      <StudyCard />
 
       <LatestNotice />
     </Screen>

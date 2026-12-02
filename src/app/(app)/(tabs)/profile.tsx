@@ -14,6 +14,7 @@ import { clearCache } from "@/lib/cache"
 import { API_URL, BUILD_NUMBER } from "@/lib/config"
 import { forgetAccount } from "@/lib/inbox"
 import { useMembership } from "@/lib/membership"
+import { forgetStudySettings } from "@/lib/study/settings"
 import { APP_VERSION, useAppUpdate } from "@/lib/updates"
 import { colors } from "@/theme"
 
@@ -117,6 +118,7 @@ export default function ProfileScreen() {
           // Saved data and background checks belong to this account only.
           clearCache()
           await forgetAccount().catch(() => undefined)
+          if (session?.user.id) await forgetStudySettings(session.user.id)
           // The root layout switches back to sign-in once the session clears.
           await authClient.signOut()
         }}

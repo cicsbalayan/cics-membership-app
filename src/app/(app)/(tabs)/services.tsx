@@ -10,6 +10,7 @@ import { Panel } from "@/components/panel"
 import { Screen } from "@/components/screen"
 import { ScreenHeader } from "@/components/screen-header"
 import { ServiceRow } from "@/components/service-row"
+import { StudyCard } from "@/components/study/study-card"
 import { Body, Heading, Label } from "@/components/text"
 import { useFlags } from "@/lib/flags"
 import { timeAgo, useMembership } from "@/lib/membership"
@@ -61,6 +62,8 @@ export default function ServicesScreen() {
         subtitle="Request help from the council and open shared resources."
         back={false}
       />
+
+      <StudyCard />
 
       {!on ? (
         <Panel tone="warning">
