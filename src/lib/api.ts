@@ -31,6 +31,13 @@ export function onFlagBlocked(listener: (block: FlagBlock) => void) {
   }
 }
 
+/** Tells the flag listeners when an answer says a council switch is off. */
+export function reportFlagBlock(status: number, body: { error?: string; flag?: string }) {
+  if (status !== 503 || !body.flag) return
+  const block = { flag: body.flag, message: body.error ?? "" }
+  flagListeners.forEach((listener) => listener(block))
+}
+
 /** Calls the admin platform's /api/v1 with the stored session cookie. */
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const cookie = await authClient.getCookie()
@@ -49,10 +56,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(0, "Can't reach the CICS server. Check your connection.")
   }
   const body = (await res.json().catch(() => ({}))) as { error?: string; flag?: string }
-  if (res.status === 503 && body.flag) {
-    const block = { flag: body.flag, message: body.error ?? "" }
-    flagListeners.forEach((listener) => listener(block))
-  }
+  reportFlagBlock(res.status, body)
   if (!res.ok) {
     throw new ApiError(res.status, body.error ?? "Something went wrong. Try again.")
   }

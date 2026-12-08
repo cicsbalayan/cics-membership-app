@@ -11,6 +11,7 @@ import { Screen } from "@/components/screen"
 import { ScreenHeader } from "@/components/screen-header"
 import { ServiceRow } from "@/components/service-row"
 import { StudyCard } from "@/components/study/study-card"
+import { TryOnCard } from "@/components/tryon/tryon-card"
 import { Body, Heading, Label } from "@/components/text"
 import { useFlags } from "@/lib/flags"
 import { timeAgo, useMembership } from "@/lib/membership"
@@ -64,6 +65,7 @@ export default function ServicesScreen() {
       />
 
       <StudyCard />
+      <TryOnCard />
 
       {!on ? (
         <Panel tone="warning">

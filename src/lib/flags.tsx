@@ -19,13 +19,16 @@ import { useOnReconnect } from "@/lib/network"
  * The server enforces them too; the app reads them so it can show the
  * council's message instead of a failed request.
  */
-export type FlagKey = "app" | "signUps" | "applications" | "services" | "study"
+export type FlagKey = "app" | "signUps" | "applications" | "services" | "study" | "tryon"
 
 export type FlagState = { enabled: boolean; message: string | null }
 
 export type Flags = Record<FlagKey, FlagState>
 
-const KEYS: FlagKey[] = ["app", "signUps", "applications", "services", "study"]
+const KEYS: FlagKey[] = ["app", "signUps", "applications", "services", "study", "tryon"]
+
+/** New paid-for features start off, like on the server, until the council turns them on. */
+const OFF_UNLESS_SENT = new Set<FlagKey>(["tryon"])
 
 const fallbackMessages: Record<FlagKey, string> = {
   app: "The CICS Membership app is down for maintenance. Please check back soon.",
@@ -33,14 +36,19 @@ const fallbackMessages: Record<FlagKey, string> = {
   applications: "Membership applications are closed for now.",
   services: "Services are paused for now. Please check back later.",
   study: "The study helper is paused by the council for now. Please check back later.",
+  tryon: "Virtual try-on is paused by the council for now. Please check back later.",
 }
 
-/** Unknown or missing switches count as on, so a bad response can't lock students out. */
+/**
+ * Unknown or missing switches count as on, so a bad response can't lock
+ * students out; the exception is OFF_UNLESS_SENT, which the server enforces anyway.
+ */
 function normalize(raw: unknown): Flags {
   const source = (raw && typeof raw === "object" ? raw : {}) as Record<string, Partial<FlagState>>
   return Object.fromEntries(
     KEYS.map((key) => {
-      const enabled = source[key]?.enabled !== false
+      const sent = source[key]?.enabled
+      const enabled = OFF_UNLESS_SENT.has(key) ? sent === true : sent !== false
       const message = enabled ? null : source[key]?.message || fallbackMessages[key]
       return [key, { enabled, message }]
     })

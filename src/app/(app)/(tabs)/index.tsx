@@ -12,6 +12,7 @@ import { Panel } from "@/components/panel"
 import { Screen } from "@/components/screen"
 import { StatusPill } from "@/components/status-pill"
 import { StudyCard } from "@/components/study/study-card"
+import { TryOnCard } from "@/components/tryon/tryon-card"
 import { Body, Heading, Label, Title } from "@/components/text"
 import { authClient } from "@/lib/auth-client"
 import { formatDate, timeAgo, useMembership, yearLevelLabel, type Membership } from "@/lib/membership"
@@ -95,6 +96,7 @@ export default function HomeScreen() {
       )}
 
       <StudyCard />
+      <TryOnCard />
 
       <LatestNotice />
     </Screen>

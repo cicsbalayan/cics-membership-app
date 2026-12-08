@@ -28,6 +28,8 @@ export default function AppLayout() {
           <Stack.Screen name="study/chat" />
           <Stack.Screen name="study/settings" />
           <Stack.Screen name="study/assignment/[id]" />
+          {/* Virtual try-on: members only, behind the council's switch. */}
+          <Stack.Screen name="tryon" />
         </Stack>
         </StudyProvider>
       </NotificationsProvider>

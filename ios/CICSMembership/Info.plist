@@ -51,8 +51,14 @@
       <key>NSAllowsLocalNetworking</key>
       <true/>
     </dict>
+    <key>NSCameraUsageDescription</key>
+    <string>Take a photo of yourself or of clothes for virtual try-on.</string>
     <key>NSFaceIDUsageDescription</key>
     <string>Allow $(PRODUCT_NAME) to access your Face ID biometric data.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Save your virtual try-on pictures to your photos.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>Choose a photo of yourself and one of the clothes for virtual try-on.</string>
     <key>NSUserActivityTypes</key>
     <array>
       <string>$(PRODUCT_BUNDLE_IDENTIFIER).expo.index_route</string>

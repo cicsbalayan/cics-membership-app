@@ -60,6 +60,25 @@
           }
         }
       ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a photo of yourself and one of the clothes for virtual try-on.",
+          "cameraPermission": "Take a photo of yourself or of clothes for virtual try-on.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Save your virtual try-on pictures to your photos.",
+          "savePhotosPermission": "Save your virtual try-on pictures to your photos.",
+          "isAccessMediaLocationEnabled": false,
+          "granularPermissions": [
+            "photo"
+          ]
+        }
+      ],
       "./plugins/with-ci-version-code"
     ],
     "experiments": {
